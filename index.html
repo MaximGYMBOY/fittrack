@@ -81,7 +81,7 @@
         <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
       </svg>
     </div>
-    <p class="text-slate-300 text-sm font-medium">Подключение к облаку FitTrack...</p>
+    <p class="text-slate-300 text-sm font-medium">Защищённое подключение к FitTrack...</p>
   </div>
 
   <!-- AUTH VIEW -->
@@ -93,7 +93,7 @@
         </svg>
       </div>
       <h1 class="text-3xl font-extrabold tracking-tight text-white">FitTrack</h1>
-      <p class="text-slate-400 text-sm mt-1">Трекер сушки и массонабора</p>
+      <p class="text-slate-400 text-sm mt-1">Трекер сушки и массонабора · 🔒 Защищено</p>
     </div>
 
     <div class="glass-card rounded-3xl p-5">
@@ -125,8 +125,8 @@
             <input id="regUser" type="text" required placeholder="alex99" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Пароль</label>
-            <input id="regPass" type="password" required minlength="4" placeholder="От 4 симв." class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+            <label class="block text-xs text-slate-400 mb-1">Пароль (от 6 симв.)</label>
+            <input id="regPass" type="password" required minlength="6" placeholder="Мин. 6 симв." class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
           </div>
         </div>
 
@@ -299,12 +299,14 @@
     <!-- TAB 2: FOOD DATABASE -->
     <main id="tab-foods" class="hidden p-4 space-y-4 fade-in">
       <div class="glass-card rounded-2xl p-3 space-y-3">
-        <input id="foodSearch" type="text" oninput="renderFoodList()" placeholder="Поиск блюда или продукта..." class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+        <input id="foodSearch" type="text" oninput="renderFoodList()" placeholder="Поиск: курица, bombbar, латте, сникерс..." class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
           <button onclick="setFoodFilter('all')" id="ff-all" class="px-3 py-1.5 rounded-xl text-xs font-semibold accent-bg text-white whitespace-nowrap">Все</button>
           <button onclick="setFoodFilter('cut')" id="ff-cut" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">🔥 Сушка</button>
-          <button onclick="setFoodFilter('bulk')" id="ff-bulk" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">💪 Массонабор</button>
-          <button onclick="setFoodFilter('universal')" id="ff-universal" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">⚖️ Универсальное</button>
+          <button onclick="setFoodFilter('bulk')" id="ff-bulk" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">💪 Масса</button>
+          <button onclick="setFoodFilter('universal')" id="ff-universal" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">⚖️ База</button>
+          <button onclick="setFoodFilter('sweets')" id="ff-sweets" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">🍫 Батончики и сладкое</button>
+          <button onclick="setFoodFilter('drinks')" id="ff-drinks" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">☕ Кофе и напитки</button>
         </div>
       </div>
 
@@ -414,9 +416,11 @@
             <select id="admFoodCat" class="px-3 py-2.5 rounded-xl input-dark text-sm">
               <option value="cut">🔥 Сушка</option>
               <option value="bulk">💪 Массонабор</option>
-              <option value="universal">⚖️ Универсальное</option>
+              <option value="universal">⚖️ База</option>
+              <option value="sweets">🍫 Батончики и сладкое</option>
+              <option value="drinks">☕ Кофе и напитки</option>
             </select>
-            <input id="admFoodCal" type="number" step="0.1" required placeholder="Ккал на 100г" class="px-3.5 py-2.5 rounded-xl input-dark text-sm">
+            <input id="admFoodCal" type="number" step="0.1" required placeholder="Ккал на 100г/мл" class="px-3.5 py-2.5 rounded-xl input-dark text-sm">
           </div>
           <div class="grid grid-cols-3 gap-2">
             <input id="admFoodP" type="number" step="0.1" required placeholder="Белки" class="px-3 py-2.5 rounded-xl input-dark text-sm">
@@ -442,9 +446,9 @@
       <div id="admSub-security" class="hidden space-y-4">
         <form onsubmit="adminChangePassword(event)" class="glass-card rounded-3xl p-4 space-y-3">
           <h3 class="text-sm font-bold text-white">Смена пароля администратора</h3>
-          <p class="text-xs text-slate-400">Логин администратора всегда остаётся <code class="text-white">admin</code>.</p>
-          <input id="admNewPass" type="password" required minlength="4" placeholder="Новый пароль" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
-          <input id="admNewPass2" type="password" required minlength="4" placeholder="Повторите новый пароль" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          <p class="text-xs text-slate-400">Логин <code class="text-white">admin</code>. Пароль шифруется в Firebase Auth (минимум 6 символов).</p>
+          <input id="admNewPass" type="password" required minlength="6" placeholder="Новый пароль (от 6 симв.)" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          <input id="admNewPass2" type="password" required minlength="6" placeholder="Повторите новый пароль" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
           <button type="submit" class="w-full py-3 rounded-xl accent-bg text-white font-bold text-sm">Обновить пароль</button>
         </form>
       </div>
@@ -473,7 +477,7 @@
     </nav>
   </div>
 
-  <!-- MODAL: ADD FOOD FROM DB (GRAMS) -->
+  <!-- MODAL: ADD FOOD FROM DB (GRAMS / ML) -->
   <div id="gramModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-4">
     <div class="glass-card w-full max-w-md rounded-3xl p-5 space-y-4">
       <div class="flex items-start justify-between">
@@ -484,13 +488,13 @@
         <button onclick="closeModal('gramModal')" class="text-slate-400 text-xl leading-none px-1">✕</button>
       </div>
       <div>
-        <label class="block text-xs text-slate-400 mb-1.5">Вес порции (граммы)</label>
+        <label id="gmLabel" class="block text-xs text-slate-400 mb-1.5">Вес порции (граммы / мл)</label>
         <input id="gmGrams" type="number" min="1" value="150" oninput="updateGramPreview()" class="w-full px-4 py-3 rounded-xl input-dark text-base font-bold">
         <div class="flex gap-2 mt-2">
-          <button type="button" onclick="setGrams(100)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">100 г</button>
-          <button type="button" onclick="setGrams(150)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">150 г</button>
-          <button type="button" onclick="setGrams(200)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">200 г</button>
-          <button type="button" onclick="setGrams(250)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">250 г</button>
+          <button type="button" onclick="setGrams(50)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">50</button>
+          <button type="button" onclick="setGrams(100)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">100</button>
+          <button type="button" onclick="setGrams(200)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">200</button>
+          <button type="button" onclick="setGrams(300)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">300</button>
         </div>
       </div>
       <div id="gmPreview" class="bg-slate-900/80 rounded-2xl p-3 text-center text-xs text-slate-300"></div>
@@ -507,7 +511,7 @@
       </div>
       <input id="cfName" type="text" required placeholder="Что съел (напр. Омлет с сыром)" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
       <div class="grid grid-cols-2 gap-2.5">
-        <input id="cfGrams" type="number" value="200" required placeholder="Граммы" class="px-3.5 py-2.5 rounded-xl input-dark text-sm">
+        <input id="cfGrams" type="number" value="200" required placeholder="Граммы / мл" class="px-3.5 py-2.5 rounded-xl input-dark text-sm">
         <input id="cfCal" type="number" required placeholder="Всего ккал" class="px-3.5 py-2.5 rounded-xl input-dark text-sm">
       </div>
       <div class="grid grid-cols-3 gap-2">
@@ -523,6 +527,10 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      signOut, onAuthStateChanged, updatePassword
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
       getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
       collection, getDocs, addDoc, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -537,26 +545,118 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
 
+    const AUTH_DOMAIN_SUFFIX = "@fittrack.app";
+    const ADMIN_EMAIL = "admin" + AUTH_DOMAIN_SUFFIX;
     const DEFAULT_ADMIN_PASS = "FitAdmin2026!";
+    const SEED_VERSION = 2;
+
     const DEFAULT_FOODS = [
+      // Мясо, птица, рыба, яйца
       { name: "Куриная грудка (филе)", category: "cut", cal: 113, p: 23.6, f: 1.9, c: 0.4 },
+      { name: "Куриное бедро (без кожи)", category: "universal", cal: 161, p: 19.7, f: 9.0, c: 0 },
       { name: "Индейка (филе)", category: "cut", cal: 104, p: 21.6, f: 1.2, c: 0 },
-      { name: "Творог 5%", category: "cut", cal: 121, p: 17.2, f: 5.0, c: 1.8 },
-      { name: "Яйцо куриное", category: "universal", cal: 155, p: 12.7, f: 11.5, c: 0.7 },
-      { name: "Гречка (варёная)", category: "universal", cal: 110, p: 4.2, f: 1.1, c: 21.3 },
-      { name: "Рис белый (варёный)", category: "bulk", cal: 130, p: 2.7, f: 0.3, c: 28.2 },
-      { name: "Овсянка (сухая)", category: "bulk", cal: 352, p: 12.3, f: 6.1, c: 59.5 },
       { name: "Говядина нежирная", category: "bulk", cal: 187, p: 20.0, f: 12.0, c: 0 },
+      { name: "Свинина (вырезка / корейка)", category: "bulk", cal: 165, p: 21.0, f: 9.0, c: 0 },
+      { name: "Фарш куриный (Петелинка / Троекурово)", category: "cut", cal: 143, p: 17.5, f: 8.0, c: 0.5 },
+      { name: "Фарш домашний (говядина/свинина)", category: "bulk", cal: 254, p: 15.0, f: 21.0, c: 0 },
       { name: "Лосось / Сёмга", category: "universal", cal: 208, p: 20.4, f: 13.4, c: 0 },
-      { name: "Банан", category: "bulk", cal: 89, p: 1.1, f: 0.3, c: 22.8 },
-      { name: "Авокадо", category: "universal", cal: 160, p: 2.0, f: 14.7, c: 8.5 },
+      { name: "Минтай (филе)", category: "cut", cal: 72, p: 15.9, f: 0.9, c: 0 },
+      { name: "Тунец в собственном соку (консервы)", category: "cut", cal: 96, p: 21.0, f: 1.0, c: 0 },
+      { name: "Креветки варёные", category: "cut", cal: 95, p: 20.5, f: 1.2, c: 0 },
+      { name: "Яйцо куриное", category: "universal", cal: 155, p: 12.7, f: 11.5, c: 0.7 },
+      { name: "Белок яичный", category: "cut", cal: 48, p: 11.0, f: 0.2, c: 0.7 },
+      { name: "Ветчина из индейки (Индилайт / Империя вкуса)", category: "cut", cal: 110, p: 13.0, f: 5.5, c: 2.0 },
+      { name: "Сосиски молочные (Вязанка / Папа Может)", category: "bulk", cal: 235, p: 11.0, f: 20.0, c: 2.5 },
+
+      // Молочка (Пятёрочка, Магнит, Метрополис)
+      { name: "Творог 5% (Простоквашино / Савушкин)", category: "cut", cal: 121, p: 17.2, f: 5.0, c: 1.8 },
+      { name: "Творог обезжиренный 0.1–1%", category: "cut", cal: 85, p: 18.0, f: 0.5, c: 1.8 },
+      { name: "Творог мягкий 5% (Савушкин)", category: "cut", cal: 105, p: 10.0, f: 5.0, c: 3.5 },
+      { name: "Греческий йогурт Teos 2%", category: "cut", cal: 67, p: 8.0, f: 2.0, c: 4.2 },
+      { name: "Йогурт питьевой Exponenta High-Pro", category: "cut", cal: 60, p: 12.0, f: 0.1, c: 2.5 },
+      { name: "Молоко 2.5%", category: "universal", cal: 52, p: 2.8, f: 2.5, c: 4.7 },
+      { name: "Кефир 1%", category: "cut", cal: 40, p: 3.0, f: 1.0, c: 4.0 },
+      { name: "Сметана 15%", category: "universal", cal: 162, p: 2.6, f: 15.0, c: 3.6 },
+      { name: "Сыр Российский / Тильзитер 45%", category: "bulk", cal: 345, p: 24.0, f: 27.0, c: 0 },
+      { name: "Сыр лёгкий 15–20% (Тысяча Озёр / Натура)", category: "cut", cal: 245, p: 30.0, f: 14.0, c: 0 },
+      { name: "Сыр творожный (Almette / Hochland)", category: "universal", cal: 265, p: 6.5, f: 25.0, c: 3.5 },
+      { name: "Моцарелла (в рассоле)", category: "universal", cal: 240, p: 18.0, f: 18.0, c: 1.0 },
+      { name: "Сырок глазированный (Б.Ю. Александров)", category: "sweets", cal: 405, p: 8.5, f: 26.5, c: 33.0 },
+
+      // Крупы, гарниры, хлеб
+      { name: "Гречка (варёная)", category: "universal", cal: 110, p: 4.2, f: 1.1, c: 21.3 },
+      { name: "Гречка (сухая)", category: "universal", cal: 343, p: 12.6, f: 3.3, c: 62.1 },
+      { name: "Рис белый (варёный)", category: "bulk", cal: 130, p: 2.7, f: 0.3, c: 28.2 },
+      { name: "Рис (сухой)", category: "bulk", cal: 344, p: 6.7, f: 0.7, c: 78.9 },
+      { name: "Овсянка / Геркулес (сухая)", category: "bulk", cal: 352, p: 12.3, f: 6.1, c: 59.5 },
+      { name: "Макароны твёрдых сортов (варёные)", category: "bulk", cal: 140, p: 5.0, f: 0.8, c: 28.0 },
+      { name: "Макароны (сухие)", category: "bulk", cal: 350, p: 12.0, f: 1.5, c: 71.0 },
+      { name: "Картофель отварной", category: "universal", cal: 82, p: 2.0, f: 0.4, c: 16.7 },
+      { name: "Булгур (варёный)", category: "universal", cal: 83, p: 3.1, f: 0.2, c: 18.6 },
+      { name: "Хлебцы цельнозерновые (Dr.Korner)", category: "cut", cal: 310, p: 10.0, f: 2.5, c: 60.0 },
+      { name: "Хлеб Дарницкий", category: "universal", cal: 206, p: 6.6, f: 1.1, c: 41.0 },
+      { name: "Батон нарезной", category: "bulk", cal: 265, p: 7.5, f: 3.0, c: 51.0 },
+      { name: "Лаваш тонкий армянский", category: "universal", cal: 236, p: 8.1, f: 1.0, c: 48.0 },
+
+      // Овощи, фрукты, орехи, масла
       { name: "Огурцы и помидоры (салат)", category: "cut", cal: 18, p: 0.9, f: 0.2, c: 3.4 },
-      { name: "Сывороточный протеин", category: "universal", cal: 380, p: 78.0, f: 5.0, c: 6.0 },
-      { name: "Арахисовая паста", category: "bulk", cal: 588, p: 25.0, f: 50.0, c: 20.0 }
+      { name: "Огурец свежий", category: "cut", cal: 15, p: 0.8, f: 0.1, c: 2.8 },
+      { name: "Помидор свежий", category: "cut", cal: 20, p: 1.1, f: 0.2, c: 3.7 },
+      { name: "Брокколи", category: "cut", cal: 34, p: 2.8, f: 0.4, c: 6.6 },
+      { name: "Банан", category: "bulk", cal: 89, p: 1.1, f: 0.3, c: 22.8 },
+      { name: "Яблоко", category: "cut", cal: 52, p: 0.4, f: 0.4, c: 11.8 },
+      { name: "Апельсин / Мандарин", category: "cut", cal: 43, p: 0.9, f: 0.2, c: 8.5 },
+      { name: "Авокадо", category: "universal", cal: 160, p: 2.0, f: 14.7, c: 8.5 },
+      { name: "Арахисовая паста", category: "bulk", cal: 588, p: 25.0, f: 50.0, c: 20.0 },
+      { name: "Миндаль / Грецкий орех", category: "bulk", cal: 615, p: 18.0, f: 55.0, c: 13.0 },
+      { name: "Масло оливковое / подсолнечное", category: "universal", cal: 884, p: 0, f: 100.0, c: 0 },
+
+      // Протеиновые батончики и спортпит
+      { name: "Сывороточный протеин (порошок)", category: "universal", cal: 380, p: 78.0, f: 5.0, c: 6.0 },
+      { name: "Батончик Bombbar протеиновый", category: "sweets", cal: 295, p: 33.0, f: 7.5, c: 8.0 },
+      { name: "Батончик Chikalab (в шоколаде)", category: "sweets", cal: 345, p: 30.0, f: 16.0, c: 10.0 },
+      { name: "Батончик Snaq Fabriq (Snaqer)", category: "sweets", cal: 410, p: 20.0, f: 24.0, c: 12.0 },
+      { name: "Батончик ProteinRex", category: "sweets", cal: 350, p: 25.0, f: 15.0, c: 18.0 },
+      { name: "Печенье протеиновое Bombbar", category: "sweets", cal: 320, p: 25.0, f: 12.0, c: 15.0 },
+
+      // Сладости и батончики из Пятёрочки / Магнита / Метрополиса
+      { name: "Батончик Snickers", category: "sweets", cal: 507, p: 8.6, f: 27.9, c: 54.6 },
+      { name: "Батончик Mars", category: "sweets", cal: 455, p: 4.1, f: 16.6, c: 71.0 },
+      { name: "Батончик Twix", category: "sweets", cal: 495, p: 4.5, f: 24.0, c: 64.6 },
+      { name: "Батончик Bounty", category: "sweets", cal: 484, p: 3.7, f: 25.7, c: 58.9 },
+      { name: "Батончик Goodmix / KitKat", category: "sweets", cal: 518, p: 6.5, f: 27.0, c: 61.0 },
+      { name: "Батончик Milky Way", category: "sweets", cal: 448, p: 3.3, f: 16.1, c: 71.7 },
+      { name: "Шоколад молочный (Alpen Gold / Milka)", category: "sweets", cal: 530, p: 6.0, f: 29.5, c: 59.0 },
+      { name: "Шоколад горький 70–75% (Бабаевский)", category: "sweets", cal: 545, p: 10.5, f: 38.0, c: 34.0 },
+      { name: "Зефир классический (Шармэль)", category: "sweets", cal: 326, p: 0.8, f: 0, c: 80.5 },
+      { name: "Пастила Белёвская (без сахара)", category: "sweets", cal: 250, p: 2.5, f: 0, c: 60.0 },
+      { name: "Мармелад жевательный (Fruittella / Бон Пари)", category: "sweets", cal: 335, p: 5.0, f: 0.2, c: 78.0 },
+      { name: "Печенье Юбилейное", category: "sweets", cal: 465, p: 7.5, f: 19.0, c: 65.0 },
+      { name: "Мороженое пломбир (Коровка из Кореновки)", category: "sweets", cal: 240, p: 3.7, f: 15.0, c: 22.0 },
+      { name: "Чипсы Lay's (классические)", category: "sweets", cal: 520, p: 6.0, f: 32.0, c: 53.0 },
+
+      // Кофе и напитки (на 100 мл)
+      { name: "Американо / Эспрессо (без сахара)", category: "drinks", cal: 2, p: 0.2, f: 0, c: 0.3 },
+      { name: "Капучино (на молоке, без сахара)", category: "drinks", cal: 42, p: 2.3, f: 2.1, c: 3.5 },
+      { name: "Латте (на молоке, без сахара)", category: "drinks", cal: 48, p: 2.6, f: 2.3, c: 4.2 },
+      { name: "Раф кофе (сливки + сироп)", category: "drinks", cal: 115, p: 1.8, f: 6.5, c: 12.5 },
+      { name: "Капучино на альтернативном молоке", category: "drinks", cal: 46, p: 1.0, f: 1.8, c: 6.5 },
+      { name: "Кофе 3 в 1 (готовый напиток)", category: "drinks", cal: 35, p: 0.5, f: 1.0, c: 6.0 },
+      { name: "Чай чёрный / зелёный (без сахара)", category: "drinks", cal: 1, p: 0, f: 0, c: 0.2 },
+      { name: "Добрый Кола / Coca-Cola", category: "drinks", cal: 42, p: 0, f: 0, c: 10.6 },
+      { name: "Добрый Кола Без сахара (Zero)", category: "drinks", cal: 0.3, p: 0, f: 0, c: 0 },
+      { name: "Энергетик Adrenaline Rush / Burn", category: "drinks", cal: 52, p: 0, f: 0, c: 12.8 },
+      { name: "Энергетик Без сахара (Zero)", category: "drinks", cal: 3, p: 0, f: 0, c: 0.5 },
+      { name: "Сок апельсиновый / яблочный (Добрый / J7)", category: "drinks", cal: 45, p: 0.5, f: 0, c: 10.8 },
+      { name: "Морс ягодный", category: "drinks", cal: 42, p: 0.1, f: 0, c: 10.2 },
+      { name: "Квас (Очаковский / Русский Дар)", category: "drinks", cal: 30, p: 0.2, f: 0, c: 6.5 },
+      { name: "Пиво светлое (4.5%)", category: "drinks", cal: 43, p: 0.3, f: 0, c: 3.5 }
     ];
 
+    let currentUid = null;
     let currentUser = null;
     let isAdmin = false;
     let foodsCache = [];
@@ -564,6 +664,24 @@
     let selectedFoodForModal = null;
     let currentDiaryDate = getTodayStr();
     let foodsUnsub = null;
+    let pendingRegProfile = null;
+
+    function normalizeFood(raw, id) {
+      const cal = Number(raw.cal ?? raw.kcal ?? raw.calories ?? 0) || 0;
+      const p = Number(raw.p ?? raw.protein ?? raw.proteins ?? 0) || 0;
+      const f = Number(raw.f ?? raw.fat ?? raw.fats ?? 0) || 0;
+      const c = Number(raw.c ?? raw.carb ?? raw.carbs ?? 0) || 0;
+      return {
+        ...raw,
+        id,
+        name: raw.name || "Без названия",
+        category: raw.category || "universal",
+        cal,
+        p,
+        f,
+        c
+      };
+    }
 
     function getTodayStr(offsetDays = 0) {
       const d = new Date();
@@ -582,7 +700,7 @@
       }`;
       t.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2800);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3000);
     }
 
     function calcTargets(u) {
@@ -613,25 +731,46 @@
     }
 
     async function ensureDefaultFoods() {
-      const snap = await getDocs(collection(db, "foods"));
-      if (snap.empty) {
-        for (const item of DEFAULT_FOODS) {
-          await addDoc(collection(db, "foods"), item);
+      if (!isAdmin) return;
+      try {
+        const seedRef = doc(db, "config", "seed");
+        const seedSnap = await getDoc(seedRef);
+        const currentVer = seedSnap.exists() ? (seedSnap.data().version || 0) : 0;
+
+        if (currentVer < SEED_VERSION) {
+          const snap = await getDocs(collection(db, "foods"));
+          const existingNames = new Set(snap.docs.map(d => (d.data().name || "").trim().toLowerCase()));
+          let added = 0;
+          for (const item of DEFAULT_FOODS) {
+            if (!existingNames.has(item.name.trim().toLowerCase())) {
+              await addDoc(collection(db, "foods"), item);
+              added++;
+            }
+          }
+          await setDoc(seedRef, { version: SEED_VERSION }, { merge: true });
+          if (added > 0) {
+            showToast(`База обновлена: +${added} продуктов!`);
+          }
         }
+      } catch (e) {
+        console.warn("Seed check skipped:", e);
       }
     }
 
     function subscribeFoods() {
       if (foodsUnsub) foodsUnsub();
       foodsUnsub = onSnapshot(collection(db, "foods"), (snap) => {
-        foodsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        foodsCache = snap.docs
+          .map(d => normalizeFood(d.data(), d.id))
           .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ru"));
         renderFoodList();
         if (isAdmin) renderAdminFoods();
+      }, (err) => {
+        console.error("Foods snapshot error:", err);
       });
     }
 
-    // AUTH LOGIC
+    // AUTH LOGIC (Firebase Authentication)
     window.switchAuthTab = (tab) => {
       const isLogin = tab === "login";
       document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
@@ -640,68 +779,41 @@
       document.getElementById("tabRegBtn").className = `py-2.5 rounded-xl text-sm font-semibold transition ${!isLogin ? "accent-bg text-white" : "text-slate-400"}`;
     };
 
-    async function getAdminPassword() {
-      const ref = doc(db, "config", "admin");
-      const snap = await getDoc(ref);
-      if (snap.exists() && snap.data().password) return snap.data().password;
-      await setDoc(ref, { password: DEFAULT_ADMIN_PASS });
-      return DEFAULT_ADMIN_PASS;
-    }
-
     window.handleLogin = async (e) => {
       e.preventDefault();
-      const rawUser = document.getElementById("loginUser").value.trim().toLowerCase();
+      const rawUser = document.getElementById("loginUser").value.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
       const pass = document.getElementById("loginPass").value;
       if (!rawUser || !pass) return;
+      const email = rawUser + AUTH_DOMAIN_SUFFIX;
 
       try {
-        if (rawUser === "admin") {
-          const adminPass = await getAdminPassword();
-          if (pass !== adminPass) {
-            showToast("Неверный пароль администратора", true);
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        // Автосоздание защищённого аккаунта admin при самом первом входе со стандартным паролем
+        if (rawUser === "admin" && pass === DEFAULT_ADMIN_PASS &&
+            (err.code === "auth/invalid-credential" || err.code === "auth/user-not-found")) {
+          try {
+            await createUserWithEmailAndPassword(auth, ADMIN_EMAIL, DEFAULT_ADMIN_PASS);
+            showToast("Защищённый аккаунт админа активирован!");
+            return;
+          } catch (createErr) {
+            if (createErr.code === "auth/email-already-in-use") {
+              showToast("Неверный пароль администратора", true);
+              return;
+            }
+            console.error(createErr);
+            showToast("Включите Email/Password в Firebase Authentication", true);
             return;
           }
-          const adminUserRef = doc(db, "users", "admin");
-          const adminSnap = await getDoc(adminUserRef);
-          let adminData;
-          if (!adminSnap.exists()) {
-            adminData = {
-              username: "admin",
-              name: "Администратор",
-              gender: "male",
-              age: 28,
-              height: 180,
-              weight: 80,
-              targetWeight: 75,
-              activity: 1.55,
-              mode: "cut",
-              weightHistory: [{ date: getTodayStr(), weight: 80 }],
-              diary: {},
-              createdAt: new Date().toISOString()
-            };
-            await setDoc(adminUserRef, adminData);
-          } else {
-            adminData = adminSnap.data();
-          }
-          loginSuccess(adminData, true);
-          return;
         }
-
-        const userRef = doc(db, "users", rawUser);
-        const snap = await getDoc(userRef);
-        if (!snap.exists()) {
-          showToast("Пользователь не найден", true);
-          return;
-        }
-        const data = snap.data();
-        if (data.password !== pass) {
-          showToast("Неверный пароль", true);
-          return;
-        }
-        loginSuccess(data, false);
-      } catch (err) {
         console.error(err);
-        showToast("Ошибка подключения к Firebase", true);
+        if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found") {
+          showToast("Неверный логин или пароль", true);
+        } else if (err.code === "auth/operation-not-allowed") {
+          showToast("Включите Email/Password в Firebase Authentication", true);
+        } else {
+          showToast("Ошибка входа: " + err.code, true);
+        }
       }
     };
 
@@ -719,89 +831,131 @@
         showToast("Логин admin зарезервирован", true);
         return;
       }
+      if (pass.length < 6) {
+        showToast("Пароль должен быть не короче 6 символов", true);
+        return;
+      }
+
+      const weight = parseFloat(document.getElementById("regWeight").value);
+      const mode = document.querySelector('input[name="regMode"]:checked').value;
+      pendingRegProfile = {
+        username: rawUser,
+        name: name || rawUser,
+        gender: document.getElementById("regGender").value,
+        age: parseInt(document.getElementById("regAge").value, 10),
+        height: parseInt(document.getElementById("regHeight").value, 10),
+        weight: weight,
+        targetWeight: parseFloat(document.getElementById("regTargetWeight").value),
+        activity: parseFloat(document.getElementById("regActivity").value),
+        mode: mode,
+        weightHistory: [{ date: getTodayStr(), weight: weight }],
+        diary: {},
+        createdAt: new Date().toISOString()
+      };
 
       try {
-        const userRef = doc(db, "users", rawUser);
-        const existing = await getDoc(userRef);
-        if (existing.exists()) {
-          showToast("Этот логин уже занят", true);
-          return;
-        }
-
-        const weight = parseFloat(document.getElementById("regWeight").value);
-        const mode = document.querySelector('input[name="regMode"]:checked').value;
-        const newUser = {
-          username: rawUser,
-          password: pass,
-          name: name || rawUser,
-          gender: document.getElementById("regGender").value,
-          age: parseInt(document.getElementById("regAge").value, 10),
-          height: parseInt(document.getElementById("regHeight").value, 10),
-          weight: weight,
-          targetWeight: parseFloat(document.getElementById("regTargetWeight").value),
-          activity: parseFloat(document.getElementById("regActivity").value),
-          mode: mode,
-          weightHistory: [{ date: getTodayStr(), weight: weight }],
-          diary: {},
-          createdAt: new Date().toISOString()
-        };
-
-        await setDoc(userRef, newUser);
-        showToast("Аккаунт создан!");
-        loginSuccess(newUser, false);
+        await createUserWithEmailAndPassword(auth, rawUser + AUTH_DOMAIN_SUFFIX, pass);
+        showToast("Аккаунт создан и защищён!");
       } catch (err) {
+        pendingRegProfile = null;
         console.error(err);
-        showToast("Ошибка регистрации в облаке", true);
+        if (err.code === "auth/email-already-in-use") {
+          showToast("Этот логин уже занят", true);
+        } else if (err.code === "auth/weak-password") {
+          showToast("Слишком простой пароль (нужно от 6 символов)", true);
+        } else if (err.code === "auth/operation-not-allowed") {
+          showToast("Включите Email/Password в Firebase Authentication", true);
+        } else {
+          showToast("Ошибка регистрации: " + err.code, true);
+        }
       }
     };
 
-    function loginSuccess(userData, adminFlag) {
-      currentUser = userData;
-      isAdmin = adminFlag;
-      localStorage.setItem("fittrack_session", JSON.stringify({
-        username: userData.username,
-        isAdmin: adminFlag
-      }));
-
-      document.getElementById("authView").classList.add("hidden");
-      document.getElementById("appView").classList.remove("hidden");
-
-      const navGrid = document.getElementById("navGrid");
-      const navAdmin = document.getElementById("nav-admin");
-      if (isAdmin) {
-        navGrid.classList.remove("grid-cols-3");
-        navGrid.classList.add("grid-cols-4");
-        navAdmin.classList.remove("hidden");
-        navAdmin.classList.add("flex");
-      } else {
-        navGrid.classList.remove("grid-cols-4");
-        navGrid.classList.add("grid-cols-3");
-        navAdmin.classList.add("hidden");
-        navAdmin.classList.remove("flex");
+    onAuthStateChanged(auth, async (fbUser) => {
+      if (!fbUser) {
+        currentUid = null;
+        currentUser = null;
+        isAdmin = false;
+        if (foodsUnsub) foodsUnsub();
+        document.getElementById("loadingScreen").classList.add("hidden");
+        document.getElementById("appView").classList.add("hidden");
+        document.getElementById("authView").classList.remove("hidden");
+        document.body.classList.remove("mode-bulk");
+        return;
       }
 
-      document.getElementById("headerGreeting").textContent = `Привет, ${currentUser.name || currentUser.username}!`;
-      applyTheme(currentUser.mode);
-      ensureDefaultFoods().then(() => subscribeFoods());
-      renderDiary();
-      renderProfile();
-      switchTab("diary");
-    }
+      try {
+        currentUid = fbUser.uid;
+        isAdmin = (fbUser.email || "").toLowerCase() === ADMIN_EMAIL;
+        const usernameFromEmail = (fbUser.email || "").replace(AUTH_DOMAIN_SUFFIX, "");
+        const userRef = doc(db, "users", currentUid);
+        const snap = await getDoc(userRef);
 
-    window.handleLogout = () => {
-      localStorage.removeItem("fittrack_session");
-      currentUser = null;
-      isAdmin = false;
-      if (foodsUnsub) foodsUnsub();
-      document.getElementById("appView").classList.add("hidden");
-      document.getElementById("authView").classList.remove("hidden");
-      document.body.classList.remove("mode-bulk");
+        if (snap.exists()) {
+          currentUser = snap.data();
+        } else if (pendingRegProfile) {
+          currentUser = { ...pendingRegProfile, uid: currentUid };
+          pendingRegProfile = null;
+          await setDoc(userRef, currentUser);
+        } else {
+          currentUser = {
+            uid: currentUid,
+            username: usernameFromEmail,
+            name: isAdmin ? "Администратор" : usernameFromEmail,
+            gender: "male",
+            age: 26,
+            height: 178,
+            weight: 80,
+            targetWeight: 75,
+            activity: 1.55,
+            mode: "cut",
+            weightHistory: [{ date: getTodayStr(), weight: 80 }],
+            diary: {},
+            createdAt: new Date().toISOString()
+          };
+          await setDoc(userRef, currentUser);
+        }
+
+        document.getElementById("loadingScreen").classList.add("hidden");
+        document.getElementById("authView").classList.add("hidden");
+        document.getElementById("appView").classList.remove("hidden");
+
+        const navGrid = document.getElementById("navGrid");
+        const navAdmin = document.getElementById("nav-admin");
+        if (isAdmin) {
+          navGrid.classList.remove("grid-cols-3");
+          navGrid.classList.add("grid-cols-4");
+          navAdmin.classList.remove("hidden");
+          navAdmin.classList.add("flex");
+        } else {
+          navGrid.classList.remove("grid-cols-4");
+          navGrid.classList.add("grid-cols-3");
+          navAdmin.classList.add("hidden");
+          navAdmin.classList.remove("flex");
+        }
+
+        document.getElementById("headerGreeting").textContent = `Привет, ${currentUser.name || currentUser.username}!`;
+        applyTheme(currentUser.mode);
+        await ensureDefaultFoods();
+        subscribeFoods();
+        renderDiary();
+        renderProfile();
+        switchTab("diary");
+      } catch (err) {
+        console.error("Auth load error:", err);
+        document.getElementById("loadingScreen").classList.add("hidden");
+        showToast("Ошибка доступа к базе (проверьте Правила Firestore)", true);
+      }
+    });
+
+    window.handleLogout = async () => {
+      await signOut(auth);
       showToast("Вы вышли из аккаунта");
     };
 
     async function saveUserToCloud() {
-      if (!currentUser) return;
-      const ref = doc(db, "users", currentUser.username);
+      if (!currentUser || !currentUid) return;
+      const ref = doc(db, "users", currentUid);
       await setDoc(ref, currentUser, { merge: true });
     }
 
@@ -857,10 +1011,10 @@
 
       let sumCal = 0, sumP = 0, sumF = 0, sumC = 0;
       entries.forEach(item => {
-        sumCal += Number(item.cal) || 0;
-        sumP += Number(item.p) || 0;
-        sumF += Number(item.f) || 0;
-        sumC += Number(item.c) || 0;
+        sumCal += Number(item.cal ?? item.kcal ?? item.calories ?? 0) || 0;
+        sumP += Number(item.p ?? item.protein ?? 0) || 0;
+        sumF += Number(item.f ?? item.fat ?? 0) || 0;
+        sumC += Number(item.c ?? item.carbs ?? 0) || 0;
       });
 
       document.getElementById("calConsumed").textContent = Math.round(sumCal);
@@ -888,18 +1042,25 @@
         return;
       }
 
-      list.innerHTML = entries.map((item, idx) => `
+      list.innerHTML = entries.map((item, idx) => {
+        const iCal = Math.round(Number(item.cal ?? item.kcal ?? item.calories ?? 0) || 0);
+        const iP = Math.round(Number(item.p ?? item.protein ?? 0) || 0);
+        const iF = Math.round(Number(item.f ?? item.fat ?? 0) || 0);
+        const iC = Math.round(Number(item.c ?? item.carbs ?? 0) || 0);
+        const unit = item.unit || "г";
+        return `
         <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="text-sm font-semibold text-white truncate">${escapeHtml(item.name)}</div>
-            <div class="text-xs text-slate-400 mt-0.5">${item.grams} г · Б ${Math.round(item.p)} · Ж ${Math.round(item.f)} · У ${Math.round(item.c)}</div>
+            <div class="text-xs text-slate-400 mt-0.5">${item.grams || 100} ${unit} · Б ${iP} · Ж ${iF} · У ${iC}</div>
           </div>
           <div class="flex items-center gap-3 shrink-0">
-            <span class="text-sm font-bold accent-text">${Math.round(item.cal)} ккал</span>
+            <span class="text-sm font-bold accent-text">${iCal} ккал</span>
             <button onclick="deleteDiaryItem(${idx})" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 hover:text-red-400 text-xs">✕</button>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     window.deleteDiaryItem = async (idx) => {
@@ -912,11 +1073,13 @@
     // FOOD DATABASE
     window.setFoodFilter = (cat) => {
       currentFoodFilter = cat;
-      ["all", "cut", "bulk", "universal"].forEach(c => {
+      ["all", "cut", "bulk", "universal", "sweets", "drinks"].forEach(c => {
         const btn = document.getElementById(`ff-${c}`);
-        btn.className = `px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap ${
-          c === cat ? "accent-bg text-white" : "bg-slate-800 text-slate-300"
-        }`;
+        if (btn) {
+          btn.className = `px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap ${
+            c === cat ? "accent-bg text-white" : "bg-slate-800 text-slate-300"
+          }`;
+        }
       });
       renderFoodList();
     };
@@ -937,33 +1100,42 @@
 
       const catBadge = (c) => {
         if (c === "cut") return `<span class="text-[10px] px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300">Сушка</span>`;
-        if (c === "bulk") return `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Массонабор</span>`;
-        return `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">Универс.</span>`;
+        if (c === "bulk") return `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Масса</span>`;
+        if (c === "sweets") return `<span class="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300">Сладкое</span>`;
+        if (c === "drinks") return `<span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300">Напиток</span>`;
+        return `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">База</span>`;
       };
 
-      box.innerHTML = filtered.map(f => `
+      box.innerHTML = filtered.map(f => {
+        const unit = f.category === "drinks" ? "100мл" : "100г";
+        return `
         <div onclick="openGramModal('${f.id}')" class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition">
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <span class="text-sm font-semibold text-white truncate">${escapeHtml(f.name)}</span>
               ${catBadge(f.category)}
             </div>
-            <div class="text-xs text-slate-400 mt-1">На 100г: Б ${f.p} · Ж ${f.f} · У ${f.c}</div>
+            <div class="text-xs text-slate-400 mt-1">На ${unit}: Б ${f.p} · Ж ${f.f} · У ${f.c}</div>
           </div>
           <div class="text-right shrink-0">
             <div class="text-sm font-bold accent-text">${f.cal} ккал</div>
             <div class="text-[11px] text-slate-400">+ Добавить</div>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
     };
 
     window.openGramModal = (foodId) => {
       selectedFoodForModal = foodsCache.find(f => f.id === foodId);
       if (!selectedFoodForModal) return;
+      const isDrink = selectedFoodForModal.category === "drinks";
+      const isSweet = selectedFoodForModal.category === "sweets";
+      const unit = isDrink ? "мл" : "г";
       document.getElementById("gmTitle").textContent = selectedFoodForModal.name;
-      document.getElementById("gmSub").textContent = `На 100 г: ${selectedFoodForModal.cal} ккал · Б ${selectedFoodForModal.p} · Ж ${selectedFoodForModal.f} · У ${selectedFoodForModal.c}`;
-      document.getElementById("gmGrams").value = 150;
+      document.getElementById("gmSub").textContent = `На 100 ${unit}: ${selectedFoodForModal.cal} ккал · Б ${selectedFoodForModal.p} · Ж ${selectedFoodForModal.f} · У ${selectedFoodForModal.c}`;
+      document.getElementById("gmLabel").textContent = isDrink ? "Объём порции (мл)" : "Вес порции (граммы)";
+      document.getElementById("gmGrams").value = isDrink ? 250 : (isSweet ? 60 : 150);
       updateGramPreview();
       const m = document.getElementById("gramModal");
       m.classList.remove("hidden");
@@ -997,6 +1169,7 @@
       currentUser.diary[currentDiaryDate].push({
         name: selectedFoodForModal.name,
         grams: g,
+        unit: selectedFoodForModal.category === "drinks" ? "мл" : "г",
         cal: Math.round(selectedFoodForModal.cal * k),
         p: Number((selectedFoodForModal.p * k).toFixed(1)),
         f: Number((selectedFoodForModal.f * k).toFixed(1)),
@@ -1023,6 +1196,7 @@
       currentUser.diary[currentDiaryDate].push({
         name: document.getElementById("cfName").value.trim(),
         grams: parseFloat(document.getElementById("cfGrams").value) || 100,
+        unit: "г",
         cal: parseFloat(document.getElementById("cfCal").value) || 0,
         p: parseFloat(document.getElementById("cfP").value) || 0,
         f: parseFloat(document.getElementById("cfF").value) || 0,
@@ -1206,10 +1380,10 @@
       const payload = {
         name: document.getElementById("admFoodName").value.trim(),
         category: document.getElementById("admFoodCat").value,
-        cal: parseFloat(document.getElementById("admFoodCal").value),
-        p: parseFloat(document.getElementById("admFoodP").value),
-        f: parseFloat(document.getElementById("admFoodF").value),
-        c: parseFloat(document.getElementById("admFoodC").value)
+        cal: parseFloat(document.getElementById("admFoodCal").value) || 0,
+        p: parseFloat(document.getElementById("admFoodP").value) || 0,
+        f: parseFloat(document.getElementById("admFoodF").value) || 0,
+        c: parseFloat(document.getElementById("admFoodC").value) || 0
       };
       if (id) {
         await updateDoc(doc(db, "foods", id), payload);
@@ -1230,7 +1404,9 @@
     window.loadAdminUsers = async () => {
       if (!isAdmin) return;
       const snap = await getDocs(collection(db, "users"));
-      const users = snap.docs.map(d => d.data()).filter(u => u.username !== "admin");
+      const users = snap.docs
+        .map(d => ({ docId: d.id, ...d.data() }))
+        .filter(u => u.username !== "admin");
       const box = document.getElementById("adminUsersList");
       if (users.length === 0) {
         box.innerHTML = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">Пока никто из друзей не зарегистрировался</div>`;
@@ -1248,40 +1424,41 @@
             </span>
           </div>
           <div class="text-xs text-slate-400">Вес: ${u.weight} кг (цель ${u.targetWeight} кг) · Рост: ${u.height} см</div>
-          <div class="flex gap-2 pt-1">
-            <button onclick="adminResetUserPass('${u.username}')" class="flex-1 py-1.5 rounded-xl bg-slate-800 text-xs text-slate-200">Сбросить пароль</button>
-            <button onclick="adminDeleteUser('${u.username}')" class="px-3 py-1.5 rounded-xl bg-red-500/20 text-xs text-red-300">Удалить</button>
+          <div class="flex justify-end pt-1">
+            <button onclick="adminDeleteUser('${u.docId}', '${escapeHtml(u.username)}')" class="px-3 py-1.5 rounded-xl bg-red-500/20 text-xs text-red-300">Удалить данные</button>
           </div>
         </div>
       `).join("");
     };
 
-    window.adminResetUserPass = async (username) => {
-      const np = prompt(`Введите новый пароль для @${username}:`);
-      if (!np || np.length < 4) return;
-      await updateDoc(doc(db, "users", username), { password: np });
-      showToast(`Пароль для @${username} обновлён`);
-    };
-
-    window.adminDeleteUser = async (username) => {
-      if (!confirm(`Удалить аккаунт @${username} безвозвратно?`)) return;
-      await deleteDoc(doc(db, "users", username));
-      showToast("Аккаунт удалён");
+    window.adminDeleteUser = async (docId, username) => {
+      if (!confirm(`Удалить данные пользователя @${username} из базы?`)) return;
+      await deleteDoc(doc(db, "users", docId));
+      showToast("Данные удалены");
       loadAdminUsers();
     };
 
     window.adminChangePassword = async (e) => {
       e.preventDefault();
-      if (!isAdmin) return;
+      if (!isAdmin || !auth.currentUser) return;
       const p1 = document.getElementById("admNewPass").value;
       const p2 = document.getElementById("admNewPass2").value;
       if (p1 !== p2) {
         showToast("Пароли не совпадают", true);
         return;
       }
-      await setDoc(doc(db, "config", "admin"), { password: p1 });
-      e.target.reset();
-      showToast("Пароль администратора изменён");
+      try {
+        await updatePassword(auth.currentUser, p1);
+        e.target.reset();
+        showToast("Пароль администратора обновлён!");
+      } catch (err) {
+        console.error(err);
+        if (err.code === "auth/requires-recent-login") {
+          showToast("Выйдите и войдите заново, чтобы сменить пароль", true);
+        } else {
+          showToast("Ошибка смены пароля: " + err.code, true);
+        }
+      }
     };
 
     function escapeHtml(str) {
@@ -1289,28 +1466,6 @@
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[s]));
     }
-
-    // INIT SESSION
-    async function initApp() {
-      try {
-        const saved = localStorage.getItem("fittrack_session");
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          const snap = await getDoc(doc(db, "users", parsed.username));
-          if (snap.exists()) {
-            loginSuccess(snap.data(), !!parsed.isAdmin);
-            document.getElementById("loadingScreen").classList.add("hidden");
-            return;
-          }
-        }
-      } catch (e) {
-        console.error(e);
-      }
-      document.getElementById("loadingScreen").classList.add("hidden");
-      document.getElementById("authView").classList.remove("hidden");
-    }
-
-    initApp();
   </script>
 </body>
 </html>
