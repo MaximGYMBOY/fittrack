@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FitTrack">
+  <meta name="theme-color" content="#0f172a">
+  <title>FitTrack — Сушка и Массонабор</title>
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Cpath d='M50 115 L75 65 L95 95 L115 55 L135 115' stroke='%2310b981' stroke-width='12' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='115' cy='55' r='8' fill='%23f97316'/%3E%3C/svg%3E">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.16);
+      --accent-glow: rgba(249, 115, 22, 0.35);
+    }
+    body.mode-bulk {
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --accent-glow: rgba(16, 185, 129, 0.35);
+    }
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0b1120;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    .safe-top {
+      padding-top: max(16px, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(14px, env(safe-area-inset-bottom));
+    }
+    .accent-bg { background-color: var(--accent); }
+    .accent-text { color: var(--accent); }
+    .accent-soft { background-color: var(--accent-soft); }
+    .accent-border { border-color: var(--accent); }
+    .accent-shadow { box-shadow: 0 8px 24px -6px var(--accent-glow); }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .input-dark {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #f8fafc;
+      transition: border-color 0.2s;
+    }
+    .input-dark:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl text-sm font-medium shadow-xl border border-slate-700 bg-slate-900/95 text-white max-w-[90vw] text-center"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loadingScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0b1120]">
+    <div class="w-12 h-12 rounded-2xl accent-bg flex items-center justify-center mb-4 animate-pulse">
+      <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+      </svg>
+    </div>
+    <p class="text-slate-300 text-sm font-medium">Подключение к облаку FitTrack...</p>
+  </div>
+
+  <!-- AUTH VIEW -->
+  <div id="authView" class="hidden min-h-screen flex flex-col justify-center px-5 py-8 safe-top safe-bottom max-w-md mx-auto w-full">
+    <div class="text-center mb-7">
+      <div class="w-16 h-16 rounded-3xl accent-bg accent-shadow mx-auto flex items-center justify-center mb-4">
+        <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+      </div>
+      <h1 class="text-3xl font-extrabold tracking-tight text-white">FitTrack</h1>
+      <p class="text-slate-400 text-sm mt-1">Трекер сушки и массонабора</p>
+    </div>
+
+    <div class="glass-card rounded-3xl p-5">
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-900/80 rounded-2xl mb-5">
+        <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-sm font-semibold transition accent-bg text-white">Вход</button>
+        <button id="tabRegBtn" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl text-sm font-semibold transition text-slate-400">Регистрация</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1.5">Логин</label>
+          <input id="loginUser" type="text" required autocomplete="username" placeholder="Например, alex" class="w-full px-4 py-3 rounded-xl input-dark text-sm">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1.5">Пароль</label>
+          <input id="loginPass" type="password" required autocomplete="current-password" placeholder="Введите пароль" class="w-full px-4 py-3 rounded-xl input-dark text-sm">
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl accent-bg accent-shadow text-white font-bold text-sm active:scale-[0.98] transition">
+          Войти в аккаунт
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Логин (лат.)</label>
+            <input id="regUser" type="text" required placeholder="alex99" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Пароль</label>
+            <input id="regPass" type="password" required minlength="4" placeholder="От 4 симв." class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Имя</label>
+          <input id="regName" type="text" required placeholder="Как к тебе обращаться" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Пол</label>
+            <select id="regGender" class="w-full px-2.5 py-2.5 rounded-xl input-dark text-sm">
+              <option value="male">Муж</option>
+              <option value="female">Жен</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Возраст</label>
+            <input id="regAge" type="number" required min="12" max="99" value="25" class="w-full px-3 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Рост (см)</label>
+            <input id="regHeight" type="number" required min="120" max="230" value="178" class="w-full px-3 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Текущий вес (кг)</label>
+            <input id="regWeight" type="number" step="0.1" required min="30" max="250" value="80" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Целевой вес (кг)</label>
+            <input id="regTargetWeight" type="number" step="0.1" required min="30" max="250" value="75" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Активность</label>
+          <select id="regActivity" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+            <option value="1.2">Минимальная (сидячий образ)</option>
+            <option value="1.375" selected>Лёгкая (1–3 трен./нед)</option>
+            <option value="1.55">Средняя (3–5 трен./нед)</option>
+            <option value="1.725">Высокая (6–7 трен./нед)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Твоя цель</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="regMode" value="cut" checked class="peer hidden">
+              <div class="text-center py-2.5 rounded-xl border border-slate-700 peer-checked:border-orange-500 peer-checked:bg-orange-500/20 text-sm font-semibold">
+                🔥 Сушка
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="regMode" value="bulk" class="peer hidden">
+              <div class="text-center py-2.5 rounded-xl border border-slate-700 peer-checked:border-emerald-500 peer-checked:bg-emerald-500/20 text-sm font-semibold">
+                💪 Массонабор
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl accent-bg accent-shadow text-white font-bold text-sm active:scale-[0.98] transition mt-1">
+          Создать аккаунт
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP VIEW -->
+  <div id="appView" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full pb-24">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-[#0b1120]/90 backdrop-blur-md border-b border-slate-800/80 px-4 pb-3 safe-top">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-extrabold tracking-tight text-white">FitTrack</h1>
+            <span id="headerModeBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full accent-soft accent-text">Сушка</span>
+          </div>
+          <p id="headerGreeting" class="text-xs text-slate-400 mt-0.5">Привет!</p>
+        </div>
+        <button onclick="toggleModeQuick()" class="px-3 py-1.5 rounded-xl glass-card text-xs font-semibold text-slate-200 active:scale-95 transition">
+          Сменить режим
+        </button>
+      </div>
+    </header>
+
+    <!-- TAB 1: DIARY / DASHBOARD -->
+    <main id="tab-diary" class="p-4 space-y-4 fade-in">
+      <!-- Date Selector -->
+      <div class="flex items-center justify-between glass-card rounded-2xl px-3 py-2">
+        <button onclick="changeDiaryDate(-1)" class="w-9 h-9 rounded-xl bg-slate-800/80 flex items-center justify-center text-slate-300 active:scale-90">◀</button>
+        <div class="text-center">
+          <div id="diaryDateLabel" class="text-sm font-bold text-white">Сегодня</div>
+          <div id="diaryDateSub" class="text-[11px] text-slate-400"></div>
+        </div>
+        <button onclick="changeDiaryDate(1)" class="w-9 h-9 rounded-xl bg-slate-800/80 flex items-center justify-center text-slate-300 active:scale-90">▶</button>
+      </div>
+
+      <!-- Calorie Summary Card -->
+      <div class="glass-card rounded-3xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <p class="text-xs text-slate-400">Съедено сегодня</p>
+            <div class="flex items-baseline gap-1.5 mt-0.5">
+              <span id="calConsumed" class="text-3xl font-extrabold text-white">0</span>
+              <span class="text-xs text-slate-400">/ <span id="calTarget">2000</span> ккал</span>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-slate-400">Осталось</p>
+            <p id="calRemaining" class="text-xl font-bold accent-text mt-0.5">2000</p>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden mb-5">
+          <div id="calProgressBar" class="h-full accent-bg rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Macros -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-slate-900/70 rounded-2xl p-3 text-center">
+            <p class="text-[11px] text-slate-400">Белки</p>
+            <p class="text-sm font-bold text-sky-400 mt-0.5"><span id="pConsumed">0</span><span class="text-slate-500 font-normal">/<span id="pTarget">150</span>г</span></p>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="pBar" class="h-full bg-sky-400 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="bg-slate-900/70 rounded-2xl p-3 text-center">
+            <p class="text-[11px] text-slate-400">Жиры</p>
+            <p class="text-sm font-bold text-amber-400 mt-0.5"><span id="fConsumed">0</span><span class="text-slate-500 font-normal">/<span id="fTarget">65</span>г</span></p>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="fBar" class="h-full bg-amber-400 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="bg-slate-900/70 rounded-2xl p-3 text-center">
+            <p class="text-[11px] text-slate-400">Углеводы</p>
+            <p class="text-sm font-bold text-emerald-400 mt-0.5"><span id="cConsumed">0</span><span class="text-slate-500 font-normal">/<span id="cTarget">200</span>г</span></p>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="cBar" class="h-full bg-emerald-400 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="switchTab('foods')" class="py-3.5 px-4 rounded-2xl accent-bg accent-shadow text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition">
+          <span>+ Из базы блюд</span>
+        </button>
+        <button onclick="openCustomFoodModal()" class="py-3.5 px-4 rounded-2xl glass-card text-slate-200 font-semibold text-sm flex items-center justify-center gap-2 active:scale-95 transition">
+          <span>+ Своя запись</span>
+        </button>
+      </div>
+
+      <!-- Today's Meals -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-sm font-bold text-slate-200">Дневник питания</h2>
+          <span id="diaryCount" class="text-xs text-slate-400">0 записей</span>
+        </div>
+        <div id="diaryList" class="space-y-2.5"></div>
+      </div>
+    </main>
+
+    <!-- TAB 2: FOOD DATABASE -->
+    <main id="tab-foods" class="hidden p-4 space-y-4 fade-in">
+      <div class="glass-card rounded-2xl p-3 space-y-3">
+        <input id="foodSearch" type="text" oninput="renderFoodList()" placeholder="Поиск блюда или продукта..." class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          <button onclick="setFoodFilter('all')" id="ff-all" class="px-3 py-1.5 rounded-xl text-xs font-semibold accent-bg text-white whitespace-nowrap">Все</button>
+          <button onclick="setFoodFilter('cut')" id="ff-cut" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">🔥 Сушка</button>
+          <button onclick="setFoodFilter('bulk')" id="ff-bulk" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">💪 Массонабор</button>
+          <button onclick="setFoodFilter('universal')" id="ff-universal" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">⚖️ Универсальное</button>
+        </div>
+      </div>
+
+      <div id="foodList" class="space-y-2.5"></div>
+    </main>
+
+    <!-- TAB 3: PROFILE & PROGRESS -->
+    <main id="tab-profile" class="hidden p-4 space-y-4 fade-in">
+      <!-- Quick Weight Log -->
+      <div class="glass-card rounded-3xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-white">Записать вес сегодня</h2>
+            <p class="text-xs text-slate-400">Текущий: <span id="profCurrentWeight" class="text-white font-semibold">—</span> кг · Цель: <span id="profTargetWeight" class="accent-text font-semibold">—</span> кг</p>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <input id="newWeightInput" type="number" step="0.1" placeholder="Например, 78.5" class="flex-1 px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          <button onclick="logNewWeight()" class="px-5 py-2.5 rounded-xl accent-bg text-white font-bold text-sm active:scale-95 transition">Сохранить</button>
+        </div>
+      </div>
+
+      <!-- Weight Chart -->
+      <div class="glass-card rounded-3xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-white">График веса</h2>
+          <span id="weightDiffBadge" class="text-xs font-semibold text-slate-400"></span>
+        </div>
+        <div id="weightChartBox" class="w-full h-40 flex items-center justify-center bg-slate-900/60 rounded-2xl p-2"></div>
+        <div id="weightHistoryList" class="mt-3 space-y-1.5 max-h-40 overflow-y-auto no-scrollbar"></div>
+      </div>
+
+      <!-- Profile Settings -->
+      <form onsubmit="saveProfileSettings(event)" class="glass-card rounded-3xl p-4 space-y-3.5">
+        <h2 class="text-sm font-bold text-white">Мои параметры</h2>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Имя</label>
+          <input id="profName" type="text" required class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Пол</label>
+            <select id="profGender" class="w-full px-2.5 py-2.5 rounded-xl input-dark text-sm">
+              <option value="male">Муж</option>
+              <option value="female">Жен</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Возраст</label>
+            <input id="profAge" type="number" required class="w-full px-3 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Рост (см)</label>
+            <input id="profHeight" type="number" required class="w-full px-3 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Целевой вес (кг)</label>
+            <input id="profTarget" type="number" step="0.1" required class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Режим</label>
+            <select id="profMode" class="w-full px-3 py-2.5 rounded-xl input-dark text-sm">
+              <option value="cut">🔥 Сушка</option>
+              <option value="bulk">💪 Массонабор</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Активность</label>
+          <select id="profActivity" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+            <option value="1.2">Минимальная (сидячий образ)</option>
+            <option value="1.375">Лёгкая (1–3 трен./нед)</option>
+            <option value="1.55">Средняя (3–5 трен./нед)</option>
+            <option value="1.725">Высокая (6–7 трен./нед)</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl accent-bg text-white font-bold text-sm active:scale-95 transition">
+          Обновить параметры и пересчитать КБЖУ
+        </button>
+      </form>
+
+      <button onclick="handleLogout()" class="w-full py-3 rounded-2xl border border-red-500/40 bg-red-500/10 text-red-400 font-semibold text-sm active:scale-95 transition">
+        Выйти из аккаунта
+      </button>
+    </main>
+
+    <!-- TAB 4: ADMIN PANEL (ONLY FOR ADMIN) -->
+    <main id="tab-admin" class="hidden p-4 space-y-4 fade-in">
+      <div class="glass-card rounded-2xl p-1.5 grid grid-cols-3 gap-1">
+        <button onclick="switchAdminSub('foods')" id="admBtn-foods" class="py-2 rounded-xl text-xs font-bold accent-bg text-white">База блюд</button>
+        <button onclick="switchAdminSub('users')" id="admBtn-users" class="py-2 rounded-xl text-xs font-bold text-slate-400">Друзья</button>
+        <button onclick="switchAdminSub('security')" id="admBtn-security" class="py-2 rounded-xl text-xs font-bold text-slate-400">Доступ</button>
+      </div>
+
+      <!-- Admin Sub 1: Foods -->
+      <div id="admSub-foods" class="space-y-4">
+        <form onsubmit="adminSaveFood(event)" class="glass-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="admFoodFormTitle" class="text-sm font-bold text-white">Добавить блюдо в общую базу</h3>
+            <button type="button" id="admFoodCancelBtn" onclick="resetAdminFoodForm()" class="hidden text-xs text-slate-400 underline">Отмена</button>
+          </div>
+          <input type="hidden" id="admFoodId">
+          <input id="admFoodName" type="text" required placeholder="Название (напр. Куриная грудка)" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          <div class="grid grid-cols-2 gap-2.5">
+            <select id="admFoodCat" class="px-3 py-2.5 rounded-xl input-dark text-sm">
+              <option value="cut">🔥 Сушка</option>
+              <option value="bulk">💪 Массонабор</option>
+              <option value="universal">⚖️ Универсальное</option>
+            </select>
+            <input id="admFoodCal" type="number" step="0.1" required placeholder="Ккал на 100г" class="px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="admFoodP" type="number" step="0.1" required placeholder="Белки" class="px-3 py-2.5 rounded-xl input-dark text-sm">
+            <input id="admFoodF" type="number" step="0.1" required placeholder="Жиры" class="px-3 py-2.5 rounded-xl input-dark text-sm">
+            <input id="admFoodC" type="number" step="0.1" required placeholder="Углев." class="px-3 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl accent-bg text-white font-bold text-sm">Сохранить в общую базу</button>
+        </form>
+
+        <div id="adminFoodsList" class="space-y-2"></div>
+      </div>
+
+      <!-- Admin Sub 2: Users -->
+      <div id="admSub-users" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Пользователи приложения</h3>
+          <button onclick="loadAdminUsers()" class="text-xs accent-text font-semibold">Обновить</button>
+        </div>
+        <div id="adminUsersList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Admin Sub 3: Security -->
+      <div id="admSub-security" class="hidden space-y-4">
+        <form onsubmit="adminChangePassword(event)" class="glass-card rounded-3xl p-4 space-y-3">
+          <h3 class="text-sm font-bold text-white">Смена пароля администратора</h3>
+          <p class="text-xs text-slate-400">Логин администратора всегда остаётся <code class="text-white">admin</code>.</p>
+          <input id="admNewPass" type="password" required minlength="4" placeholder="Новый пароль" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          <input id="admNewPass2" type="password" required minlength="4" placeholder="Повторите новый пароль" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          <button type="submit" class="w-full py-3 rounded-xl accent-bg text-white font-bold text-sm">Обновить пароль</button>
+        </form>
+      </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-[#0b1120]/95 backdrop-blur-lg border-t border-slate-800/90 safe-bottom">
+      <div id="navGrid" class="max-w-md mx-auto grid grid-cols-3 px-2 pt-2">
+        <button onclick="switchTab('diary')" id="nav-diary" class="flex flex-col items-center py-1 accent-text">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <span class="text-[11px] font-semibold mt-0.5">Дневник</span>
+        </button>
+        <button onclick="switchTab('foods')" id="nav-foods" class="flex flex-col items-center py-1 text-slate-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span class="text-[11px] font-semibold mt-0.5">База блюд</span>
+        </button>
+        <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center py-1 text-slate-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span class="text-[11px] font-semibold mt-0.5">Профиль</span>
+        </button>
+        <button onclick="switchTab('admin')" id="nav-admin" class="hidden flex-col items-center py-1 text-slate-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span class="text-[11px] font-semibold mt-0.5">Админ</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL: ADD FOOD FROM DB (GRAMS) -->
+  <div id="gramModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-md rounded-3xl p-5 space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 id="gmTitle" class="text-base font-bold text-white">Блюдо</h3>
+          <p id="gmSub" class="text-xs text-slate-400 mt-0.5">На 100 г</p>
+        </div>
+        <button onclick="closeModal('gramModal')" class="text-slate-400 text-xl leading-none px-1">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1.5">Вес порции (граммы)</label>
+        <input id="gmGrams" type="number" min="1" value="150" oninput="updateGramPreview()" class="w-full px-4 py-3 rounded-xl input-dark text-base font-bold">
+        <div class="flex gap-2 mt-2">
+          <button type="button" onclick="setGrams(100)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">100 г</button>
+          <button type="button" onclick="setGrams(150)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">150 г</button>
+          <button type="button" onclick="setGrams(200)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">200 г</button>
+          <button type="button" onclick="setGrams(250)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">250 г</button>
+        </div>
+      </div>
+      <div id="gmPreview" class="bg-slate-900/80 rounded-2xl p-3 text-center text-xs text-slate-300"></div>
+      <button onclick="confirmAddFood()" class="w-full py-3.5 rounded-xl accent-bg text-white font-bold text-sm">Добавить в дневник</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOM FOOD ENTRY -->
+  <div id="customFoodModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <form onsubmit="submitCustomFood(event)" class="glass-card w-full max-w-md rounded-3xl p-5 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Своя запись в дневник</h3>
+        <button type="button" onclick="closeModal('customFoodModal')" class="text-slate-400 text-xl leading-none px-1">✕</button>
+      </div>
+      <input id="cfName" type="text" required placeholder="Что съел (напр. Омлет с сыром)" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+      <div class="grid grid-cols-2 gap-2.5">
+        <input id="cfGrams" type="number" value="200" required placeholder="Граммы" class="px-3.5 py-2.5 rounded-xl input-dark text-sm">
+        <input id="cfCal" type="number" required placeholder="Всего ккал" class="px-3.5 py-2.5 rounded-xl input-dark text-sm">
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <input id="cfP" type="number" step="0.1" value="0" placeholder="Белки (г)" class="px-3 py-2.5 rounded-xl input-dark text-sm">
+        <input id="cfF" type="number" step="0.1" value="0" placeholder="Жиры (г)" class="px-3 py-2.5 rounded-xl input-dark text-sm">
+        <input id="cfC" type="number" step="0.1" value="0" placeholder="Углев. (г)" class="px-3 py-2.5 rounded-xl input-dark text-sm">
+      </div>
+      <button type="submit" class="w-full py-3.5 rounded-xl accent-bg text-white font-bold text-sm">Сохранить запись</button>
+    </form>
+  </div>
+
+  <!-- FIREBASE SDK & APP LOGIC -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
+      collection, getDocs, addDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB3XoOJLxDlKUy0an_6tw9c2OtNWaeou8Y",
+      authDomain: "fittrack-556ce.firebaseapp.com",
+      projectId: "fittrack-556ce",
+      storageBucket: "fittrack-556ce.firebasestorage.app",
+      messagingSenderId: "649228355229",
+      appId: "1:649228355229:web:9492ac9d6c64f14b8ff674"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const DEFAULT_ADMIN_PASS = "FitAdmin2026!";
+    const DEFAULT_FOODS = [
+      { name: "Куриная грудка (филе)", category: "cut", cal: 113, p: 23.6, f: 1.9, c: 0.4 },
+      { name: "Индейка (филе)", category: "cut", cal: 104, p: 21.6, f: 1.2, c: 0 },
+      { name: "Творог 5%", category: "cut", cal: 121, p: 17.2, f: 5.0, c: 1.8 },
+      { name: "Яйцо куриное", category: "universal", cal: 155, p: 12.7, f: 11.5, c: 0.7 },
+      { name: "Гречка (варёная)", category: "universal", cal: 110, p: 4.2, f: 1.1, c: 21.3 },
+      { name: "Рис белый (варёный)", category: "bulk", cal: 130, p: 2.7, f: 0.3, c: 28.2 },
+      { name: "Овсянка (сухая)", category: "bulk", cal: 352, p: 12.3, f: 6.1, c: 59.5 },
+      { name: "Говядина нежирная", category: "bulk", cal: 187, p: 20.0, f: 12.0, c: 0 },
+      { name: "Лосось / Сёмга", category: "universal", cal: 208, p: 20.4, f: 13.4, c: 0 },
+      { name: "Банан", category: "bulk", cal: 89, p: 1.1, f: 0.3, c: 22.8 },
+      { name: "Авокадо", category: "universal", cal: 160, p: 2.0, f: 14.7, c: 8.5 },
+      { name: "Огурцы и помидоры (салат)", category: "cut", cal: 18, p: 0.9, f: 0.2, c: 3.4 },
+      { name: "Сывороточный протеин", category: "universal", cal: 380, p: 78.0, f: 5.0, c: 6.0 },
+      { name: "Арахисовая паста", category: "bulk", cal: 588, p: 25.0, f: 50.0, c: 20.0 }
+    ];
+
+    let currentUser = null;
+    let isAdmin = false;
+    let foodsCache = [];
+    let currentFoodFilter = "all";
+    let selectedFoodForModal = null;
+    let currentDiaryDate = getTodayStr();
+    let foodsUnsub = null;
+
+    function getTodayStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = `fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-sm font-medium shadow-xl border max-w-[90vw] text-center ${
+        isError ? "border-red-500/50 bg-red-950/95 text-red-100" : "border-slate-700 bg-slate-900/95 text-white"
+      }`;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2800);
+    }
+
+    function calcTargets(u) {
+      const w = Number(u.weight) || 75;
+      const h = Number(u.height) || 175;
+      const a = Number(u.age) || 25;
+      const act = Number(u.activity) || 1.375;
+      const bmr = u.gender === "female"
+        ? (10 * w + 6.25 * h - 5 * a - 161)
+        : (10 * w + 6.25 * h - 5 * a + 5);
+      const tdee = bmr * act;
+      const mode = u.mode || "cut";
+      const cal = Math.round(mode === "cut" ? tdee * 0.82 : tdee * 1.15);
+      const p = Math.round(w * (mode === "cut" ? 2.1 : 1.9));
+      const f = Math.round(w * (mode === "cut" ? 0.8 : 1.0));
+      const c = Math.max(50, Math.round((cal - p * 4 - f * 9) / 4));
+      return { cal, p, f, c };
+    }
+
+    function applyTheme(mode) {
+      if (mode === "bulk") {
+        document.body.classList.add("mode-bulk");
+        document.getElementById("headerModeBadge").textContent = "💪 Массонабор";
+      } else {
+        document.body.classList.remove("mode-bulk");
+        document.getElementById("headerModeBadge").textContent = "🔥 Сушка";
+      }
+    }
+
+    async function ensureDefaultFoods() {
+      const snap = await getDocs(collection(db, "foods"));
+      if (snap.empty) {
+        for (const item of DEFAULT_FOODS) {
+          await addDoc(collection(db, "foods"), item);
+        }
+      }
+    }
+
+    function subscribeFoods() {
+      if (foodsUnsub) foodsUnsub();
+      foodsUnsub = onSnapshot(collection(db, "foods"), (snap) => {
+        foodsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ru"));
+        renderFoodList();
+        if (isAdmin) renderAdminFoods();
+      });
+    }
+
+    // AUTH LOGIC
+    window.switchAuthTab = (tab) => {
+      const isLogin = tab === "login";
+      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("registerForm").classList.toggle("hidden", isLogin);
+      document.getElementById("tabLoginBtn").className = `py-2.5 rounded-xl text-sm font-semibold transition ${isLogin ? "accent-bg text-white" : "text-slate-400"}`;
+      document.getElementById("tabRegBtn").className = `py-2.5 rounded-xl text-sm font-semibold transition ${!isLogin ? "accent-bg text-white" : "text-slate-400"}`;
+    };
+
+    async function getAdminPassword() {
+      const ref = doc(db, "config", "admin");
+      const snap = await getDoc(ref);
+      if (snap.exists() && snap.data().password) return snap.data().password;
+      await setDoc(ref, { password: DEFAULT_ADMIN_PASS });
+      return DEFAULT_ADMIN_PASS;
+    }
+
+    window.handleLogin = async (e) => {
+      e.preventDefault();
+      const rawUser = document.getElementById("loginUser").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPass").value;
+      if (!rawUser || !pass) return;
+
+      try {
+        if (rawUser === "admin") {
+          const adminPass = await getAdminPassword();
+          if (pass !== adminPass) {
+            showToast("Неверный пароль администратора", true);
+            return;
+          }
+          const adminUserRef = doc(db, "users", "admin");
+          const adminSnap = await getDoc(adminUserRef);
+          let adminData;
+          if (!adminSnap.exists()) {
+            adminData = {
+              username: "admin",
+              name: "Администратор",
+              gender: "male",
+              age: 28,
+              height: 180,
+              weight: 80,
+              targetWeight: 75,
+              activity: 1.55,
+              mode: "cut",
+              weightHistory: [{ date: getTodayStr(), weight: 80 }],
+              diary: {},
+              createdAt: new Date().toISOString()
+            };
+            await setDoc(adminUserRef, adminData);
+          } else {
+            adminData = adminSnap.data();
+          }
+          loginSuccess(adminData, true);
+          return;
+        }
+
+        const userRef = doc(db, "users", rawUser);
+        const snap = await getDoc(userRef);
+        if (!snap.exists()) {
+          showToast("Пользователь не найден", true);
+          return;
+        }
+        const data = snap.data();
+        if (data.password !== pass) {
+          showToast("Неверный пароль", true);
+          return;
+        }
+        loginSuccess(data, false);
+      } catch (err) {
+        console.error(err);
+        showToast("Ошибка подключения к Firebase", true);
+      }
+    };
+
+    window.handleRegister = async (e) => {
+      e.preventDefault();
+      const rawUser = document.getElementById("regUser").value.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
+      const pass = document.getElementById("regPass").value;
+      const name = document.getElementById("regName").value.trim();
+
+      if (!rawUser || rawUser.length < 2) {
+        showToast("Логин должен быть на латинице (мин. 2 символа)", true);
+        return;
+      }
+      if (rawUser === "admin") {
+        showToast("Логин admin зарезервирован", true);
+        return;
+      }
+
+      try {
+        const userRef = doc(db, "users", rawUser);
+        const existing = await getDoc(userRef);
+        if (existing.exists()) {
+          showToast("Этот логин уже занят", true);
+          return;
+        }
+
+        const weight = parseFloat(document.getElementById("regWeight").value);
+        const mode = document.querySelector('input[name="regMode"]:checked').value;
+        const newUser = {
+          username: rawUser,
+          password: pass,
+          name: name || rawUser,
+          gender: document.getElementById("regGender").value,
+          age: parseInt(document.getElementById("regAge").value, 10),
+          height: parseInt(document.getElementById("regHeight").value, 10),
+          weight: weight,
+          targetWeight: parseFloat(document.getElementById("regTargetWeight").value),
+          activity: parseFloat(document.getElementById("regActivity").value),
+          mode: mode,
+          weightHistory: [{ date: getTodayStr(), weight: weight }],
+          diary: {},
+          createdAt: new Date().toISOString()
+        };
+
+        await setDoc(userRef, newUser);
+        showToast("Аккаунт создан!");
+        loginSuccess(newUser, false);
+      } catch (err) {
+        console.error(err);
+        showToast("Ошибка регистрации в облаке", true);
+      }
+    };
+
+    function loginSuccess(userData, adminFlag) {
+      currentUser = userData;
+      isAdmin = adminFlag;
+      localStorage.setItem("fittrack_session", JSON.stringify({
+        username: userData.username,
+        isAdmin: adminFlag
+      }));
+
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+
+      const navGrid = document.getElementById("navGrid");
+      const navAdmin = document.getElementById("nav-admin");
+      if (isAdmin) {
+        navGrid.classList.remove("grid-cols-3");
+        navGrid.classList.add("grid-cols-4");
+        navAdmin.classList.remove("hidden");
+        navAdmin.classList.add("flex");
+      } else {
+        navGrid.classList.remove("grid-cols-4");
+        navGrid.classList.add("grid-cols-3");
+        navAdmin.classList.add("hidden");
+        navAdmin.classList.remove("flex");
+      }
+
+      document.getElementById("headerGreeting").textContent = `Привет, ${currentUser.name || currentUser.username}!`;
+      applyTheme(currentUser.mode);
+      ensureDefaultFoods().then(() => subscribeFoods());
+      renderDiary();
+      renderProfile();
+      switchTab("diary");
+    }
+
+    window.handleLogout = () => {
+      localStorage.removeItem("fittrack_session");
+      currentUser = null;
+      isAdmin = false;
+      if (foodsUnsub) foodsUnsub();
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("authView").classList.remove("hidden");
+      document.body.classList.remove("mode-bulk");
+      showToast("Вы вышли из аккаунта");
+    };
+
+    async function saveUserToCloud() {
+      if (!currentUser) return;
+      const ref = doc(db, "users", currentUser.username);
+      await setDoc(ref, currentUser, { merge: true });
+    }
+
+    // NAVIGATION
+    window.switchTab = (tab) => {
+      ["diary", "foods", "profile", "admin"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (navBtn) {
+          navBtn.classList.toggle("accent-text", t === tab);
+          navBtn.classList.toggle("text-slate-400", t !== tab);
+        }
+      });
+      if (tab === "profile") renderProfile();
+      if (tab === "foods") renderFoodList();
+      if (tab === "admin" && isAdmin) {
+        renderAdminFoods();
+        loadAdminUsers();
+      }
+    };
+
+    window.toggleModeQuick = async () => {
+      if (!currentUser) return;
+      currentUser.mode = currentUser.mode === "cut" ? "bulk" : "cut";
+      applyTheme(currentUser.mode);
+      renderDiary();
+      renderProfile();
+      await saveUserToCloud();
+      showToast(currentUser.mode === "bulk" ? "Режим: Массонабор 💪" : "Режим: Сушка 🔥");
+    };
+
+    // DIARY
+    window.changeDiaryDate = (delta) => {
+      const d = new Date(currentDiaryDate + "T12:00:00");
+      d.setDate(d.getDate() + delta);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      currentDiaryDate = `${y}-${m}-${day}`;
+      renderDiary();
+    };
+
+    function renderDiary() {
+      if (!currentUser) return;
+      const today = getTodayStr();
+      const yest = getTodayStr(-1);
+      const label = currentDiaryDate === today ? "Сегодня" : (currentDiaryDate === yest ? "Вчера" : currentDiaryDate);
+      document.getElementById("diaryDateLabel").textContent = label;
+      document.getElementById("diaryDateSub").textContent = currentDiaryDate;
+
+      const targets = calcTargets(currentUser);
+      const entries = (currentUser.diary && currentUser.diary[currentDiaryDate]) || [];
+
+      let sumCal = 0, sumP = 0, sumF = 0, sumC = 0;
+      entries.forEach(item => {
+        sumCal += Number(item.cal) || 0;
+        sumP += Number(item.p) || 0;
+        sumF += Number(item.f) || 0;
+        sumC += Number(item.c) || 0;
+      });
+
+      document.getElementById("calConsumed").textContent = Math.round(sumCal);
+      document.getElementById("calTarget").textContent = targets.cal;
+      const rem = targets.cal - Math.round(sumCal);
+      document.getElementById("calRemaining").textContent = rem >= 0 ? rem : `+${Math.abs(rem)}`;
+      document.getElementById("calProgressBar").style.width = `${Math.min(100, (sumCal / targets.cal) * 100)}%`;
+
+      document.getElementById("pConsumed").textContent = Math.round(sumP);
+      document.getElementById("pTarget").textContent = targets.p;
+      document.getElementById("pBar").style.width = `${Math.min(100, (sumP / targets.p) * 100)}%`;
+
+      document.getElementById("fConsumed").textContent = Math.round(sumF);
+      document.getElementById("fTarget").textContent = targets.f;
+      document.getElementById("fBar").style.width = `${Math.min(100, (sumF / targets.f) * 100)}%`;
+
+      document.getElementById("cConsumed").textContent = Math.round(sumC);
+      document.getElementById("cTarget").textContent = targets.c;
+      document.getElementById("cBar").style.width = `${Math.min(100, (sumC / targets.c) * 100)}%`;
+
+      document.getElementById("diaryCount").textContent = `${entries.length} записей`;
+      const list = document.getElementById("diaryList");
+      if (entries.length === 0) {
+        list.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-slate-400 text-sm">Пока нет записей за этот день.<br>Добавь блюдо из базы или свою запись!</div>`;
+        return;
+      }
+
+      list.innerHTML = entries.map((item, idx) => `
+        <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-white truncate">${escapeHtml(item.name)}</div>
+            <div class="text-xs text-slate-400 mt-0.5">${item.grams} г · Б ${Math.round(item.p)} · Ж ${Math.round(item.f)} · У ${Math.round(item.c)}</div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="text-sm font-bold accent-text">${Math.round(item.cal)} ккал</span>
+            <button onclick="deleteDiaryItem(${idx})" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 hover:text-red-400 text-xs">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.deleteDiaryItem = async (idx) => {
+      if (!currentUser.diary || !currentUser.diary[currentDiaryDate]) return;
+      currentUser.diary[currentDiaryDate].splice(idx, 1);
+      renderDiary();
+      await saveUserToCloud();
+    };
+
+    // FOOD DATABASE
+    window.setFoodFilter = (cat) => {
+      currentFoodFilter = cat;
+      ["all", "cut", "bulk", "universal"].forEach(c => {
+        const btn = document.getElementById(`ff-${c}`);
+        btn.className = `px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap ${
+          c === cat ? "accent-bg text-white" : "bg-slate-800 text-slate-300"
+        }`;
+      });
+      renderFoodList();
+    };
+
+    window.renderFoodList = () => {
+      const q = (document.getElementById("foodSearch").value || "").trim().toLowerCase();
+      const filtered = foodsCache.filter(f => {
+        const matchCat = currentFoodFilter === "all" || f.category === currentFoodFilter;
+        const matchQ = !q || (f.name || "").toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const box = document.getElementById("foodList");
+      if (filtered.length === 0) {
+        box.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-slate-400 text-sm">Ничего не найдено</div>`;
+        return;
+      }
+
+      const catBadge = (c) => {
+        if (c === "cut") return `<span class="text-[10px] px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300">Сушка</span>`;
+        if (c === "bulk") return `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Массонабор</span>`;
+        return `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">Универс.</span>`;
+      };
+
+      box.innerHTML = filtered.map(f => `
+        <div onclick="openGramModal('${f.id}')" class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-semibold text-white truncate">${escapeHtml(f.name)}</span>
+              ${catBadge(f.category)}
+            </div>
+            <div class="text-xs text-slate-400 mt-1">На 100г: Б ${f.p} · Ж ${f.f} · У ${f.c}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-sm font-bold accent-text">${f.cal} ккал</div>
+            <div class="text-[11px] text-slate-400">+ Добавить</div>
+          </div>
+        </div>
+      `).join("");
+    };
+
+    window.openGramModal = (foodId) => {
+      selectedFoodForModal = foodsCache.find(f => f.id === foodId);
+      if (!selectedFoodForModal) return;
+      document.getElementById("gmTitle").textContent = selectedFoodForModal.name;
+      document.getElementById("gmSub").textContent = `На 100 г: ${selectedFoodForModal.cal} ккал · Б ${selectedFoodForModal.p} · Ж ${selectedFoodForModal.f} · У ${selectedFoodForModal.c}`;
+      document.getElementById("gmGrams").value = 150;
+      updateGramPreview();
+      const m = document.getElementById("gramModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    };
+
+    window.setGrams = (g) => {
+      document.getElementById("gmGrams").value = g;
+      updateGramPreview();
+    };
+
+    window.updateGramPreview = () => {
+      if (!selectedFoodForModal) return;
+      const g = parseFloat(document.getElementById("gmGrams").value) || 0;
+      const k = g / 100;
+      document.getElementById("gmPreview").innerHTML = `
+        Итого: <strong class="text-white">${Math.round(selectedFoodForModal.cal * k)} ккал</strong> ·
+        Б ${(selectedFoodForModal.p * k).toFixed(1)} г ·
+        Ж ${(selectedFoodForModal.f * k).toFixed(1)} г ·
+        У ${(selectedFoodForModal.c * k).toFixed(1)} г
+      `;
+    };
+
+    window.confirmAddFood = async () => {
+      if (!selectedFoodForModal || !currentUser) return;
+      const g = parseFloat(document.getElementById("gmGrams").value) || 0;
+      if (g <= 0) return;
+      const k = g / 100;
+      if (!currentUser.diary) currentUser.diary = {};
+      if (!currentUser.diary[currentDiaryDate]) currentUser.diary[currentDiaryDate] = [];
+      currentUser.diary[currentDiaryDate].push({
+        name: selectedFoodForModal.name,
+        grams: g,
+        cal: Math.round(selectedFoodForModal.cal * k),
+        p: Number((selectedFoodForModal.p * k).toFixed(1)),
+        f: Number((selectedFoodForModal.f * k).toFixed(1)),
+        c: Number((selectedFoodForModal.c * k).toFixed(1))
+      });
+      closeModal("gramModal");
+      renderDiary();
+      switchTab("diary");
+      await saveUserToCloud();
+      showToast("Добавлено в дневник");
+    };
+
+    window.openCustomFoodModal = () => {
+      const m = document.getElementById("customFoodModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    };
+
+    window.submitCustomFood = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      if (!currentUser.diary) currentUser.diary = {};
+      if (!currentUser.diary[currentDiaryDate]) currentUser.diary[currentDiaryDate] = [];
+      currentUser.diary[currentDiaryDate].push({
+        name: document.getElementById("cfName").value.trim(),
+        grams: parseFloat(document.getElementById("cfGrams").value) || 100,
+        cal: parseFloat(document.getElementById("cfCal").value) || 0,
+        p: parseFloat(document.getElementById("cfP").value) || 0,
+        f: parseFloat(document.getElementById("cfF").value) || 0,
+        c: parseFloat(document.getElementById("cfC").value) || 0
+      });
+      e.target.reset();
+      closeModal("customFoodModal");
+      renderDiary();
+      await saveUserToCloud();
+      showToast("Запись добавлена");
+    };
+
+    window.closeModal = (id) => {
+      const m = document.getElementById(id);
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    };
+
+    // PROFILE & WEIGHT CHART
+    function renderProfile() {
+      if (!currentUser) return;
+      document.getElementById("profCurrentWeight").textContent = currentUser.weight;
+      document.getElementById("profTargetWeight").textContent = currentUser.targetWeight;
+      document.getElementById("profName").value = currentUser.name || "";
+      document.getElementById("profGender").value = currentUser.gender || "male";
+      document.getElementById("profAge").value = currentUser.age || 25;
+      document.getElementById("profHeight").value = currentUser.height || 175;
+      document.getElementById("profTarget").value = currentUser.targetWeight || 75;
+      document.getElementById("profMode").value = currentUser.mode || "cut";
+      document.getElementById("profActivity").value = String(currentUser.activity || 1.375);
+
+      const hist = (currentUser.weightHistory || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+      renderWeightChart(hist);
+
+      const histBox = document.getElementById("weightHistoryList");
+      histBox.innerHTML = hist.slice().reverse().map(item => `
+        <div class="flex justify-between text-xs py-1.5 px-2.5 rounded-xl bg-slate-900/50">
+          <span class="text-slate-400">${item.date}</span>
+          <span class="font-bold text-white">${item.weight} кг</span>
+        </div>
+      `).join("");
+    }
+
+    function renderWeightChart(hist) {
+      const box = document.getElementById("weightChartBox");
+      const badge = document.getElementById("weightDiffBadge");
+      if (!hist || hist.length === 0) {
+        box.innerHTML = `<span class="text-xs text-slate-500">Нет данных о весе</span>`;
+        badge.textContent = "";
+        return;
+      }
+      if (hist.length >= 2) {
+        const diff = (hist[hist.length - 1].weight - hist[0].weight).toFixed(1);
+        badge.textContent = `${diff > 0 ? "+" : ""}${diff} кг за всё время`;
+      } else {
+        badge.textContent = "1 запись";
+      }
+
+      const w = 320, h = 130, pad = 22;
+      const weights = hist.map(i => Number(i.weight));
+      const minW = Math.min(...weights) - 1;
+      const maxW = Math.max(...weights) + 1;
+      const range = maxW - minW || 1;
+
+      const pts = hist.map((item, idx) => {
+        const x = hist.length === 1 ? w / 2 : pad + (idx / (hist.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((item.weight - minW) / range) * (h - pad * 2);
+        return { x, y, val: item.weight };
+      });
+
+      const poly = pts.map(p => `${p.x},${p.y}`).join(" ");
+      const accent = currentUser.mode === "bulk" ? "#10b981" : "#f97316";
+
+      box.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
+          ${pts.length > 1 ? `<polyline fill="none" stroke="${accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}"/>` : ""}
+          ${pts.map(p => `
+            <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${accent}" stroke="#0b1120" stroke-width="2"/>
+            <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="600">${p.val}</text>
+          `).join("")}
+        </svg>
+      `;
+    }
+
+    window.logNewWeight = async () => {
+      const val = parseFloat(document.getElementById("newWeightInput").value);
+      if (!val || val < 25 || val > 300) {
+        showToast("Введите корректный вес", true);
+        return;
+      }
+      const today = getTodayStr();
+      currentUser.weight = val;
+      if (!currentUser.weightHistory) currentUser.weightHistory = [];
+      const existingIdx = currentUser.weightHistory.findIndex(x => x.date === today);
+      if (existingIdx >= 0) {
+        currentUser.weightHistory[existingIdx].weight = val;
+      } else {
+        currentUser.weightHistory.push({ date: today, weight: val });
+      }
+      document.getElementById("newWeightInput").value = "";
+      renderProfile();
+      renderDiary();
+      await saveUserToCloud();
+      showToast(`Вес ${val} кг сохранён`);
+    };
+
+    window.saveProfileSettings = async (e) => {
+      e.preventDefault();
+      currentUser.name = document.getElementById("profName").value.trim() || currentUser.username;
+      currentUser.gender = document.getElementById("profGender").value;
+      currentUser.age = parseInt(document.getElementById("profAge").value, 10);
+      currentUser.height = parseInt(document.getElementById("profHeight").value, 10);
+      currentUser.targetWeight = parseFloat(document.getElementById("profTarget").value);
+      currentUser.mode = document.getElementById("profMode").value;
+      currentUser.activity = parseFloat(document.getElementById("profActivity").value);
+
+      document.getElementById("headerGreeting").textContent = `Привет, ${currentUser.name}!`;
+      applyTheme(currentUser.mode);
+      renderDiary();
+      renderProfile();
+      await saveUserToCloud();
+      showToast("Параметры обновлены!");
+    };
+
+    // ADMIN PANEL
+    window.switchAdminSub = (sub) => {
+      ["foods", "users", "security"].forEach(s => {
+        document.getElementById(`admSub-${s}`).classList.toggle("hidden", s !== sub);
+        document.getElementById(`admBtn-${s}`).className = `py-2 rounded-xl text-xs font-bold ${
+          s === sub ? "accent-bg text-white" : "text-slate-400"
+        }`;
+      });
+      if (sub === "users") loadAdminUsers();
+    };
+
+    function renderAdminFoods() {
+      const box = document.getElementById("adminFoodsList");
+      box.innerHTML = foodsCache.map(f => `
+        <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-white truncate">${escapeHtml(f.name)}</div>
+            <div class="text-[11px] text-slate-400">${f.cal} ккал · Б ${f.p} Ж ${f.f} У ${f.c}</div>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="adminEditFood('${f.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-xs text-sky-300">Изм.</button>
+            <button onclick="adminDeleteFood('${f.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-500/20 text-xs text-red-300">Удал.</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.adminEditFood = (id) => {
+      const f = foodsCache.find(x => x.id === id);
+      if (!f) return;
+      document.getElementById("admFoodId").value = f.id;
+      document.getElementById("admFoodName").value = f.name;
+      document.getElementById("admFoodCat").value = f.category || "universal";
+      document.getElementById("admFoodCal").value = f.cal;
+      document.getElementById("admFoodP").value = f.p;
+      document.getElementById("admFoodF").value = f.f;
+      document.getElementById("admFoodC").value = f.c;
+      document.getElementById("admFoodFormTitle").textContent = "Редактировать блюдо";
+      document.getElementById("admFoodCancelBtn").classList.remove("hidden");
+    };
+
+    window.resetAdminFoodForm = () => {
+      document.getElementById("admFoodId").value = "";
+      document.getElementById("admFoodName").value = "";
+      document.getElementById("admFoodCal").value = "";
+      document.getElementById("admFoodP").value = "";
+      document.getElementById("admFoodF").value = "";
+      document.getElementById("admFoodC").value = "";
+      document.getElementById("admFoodFormTitle").textContent = "Добавить блюдо в общую базу";
+      document.getElementById("admFoodCancelBtn").classList.add("hidden");
+    };
+
+    window.adminSaveFood = async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const id = document.getElementById("admFoodId").value;
+      const payload = {
+        name: document.getElementById("admFoodName").value.trim(),
+        category: document.getElementById("admFoodCat").value,
+        cal: parseFloat(document.getElementById("admFoodCal").value),
+        p: parseFloat(document.getElementById("admFoodP").value),
+        f: parseFloat(document.getElementById("admFoodF").value),
+        c: parseFloat(document.getElementById("admFoodC").value)
+      };
+      if (id) {
+        await updateDoc(doc(db, "foods", id), payload);
+        showToast("Блюдо обновлено");
+      } else {
+        await addDoc(collection(db, "foods"), payload);
+        showToast("Блюдо добавлено для всех");
+      }
+      resetAdminFoodForm();
+    };
+
+    window.adminDeleteFood = async (id) => {
+      if (!isAdmin || !confirm("Удалить блюдо из общей базы?")) return;
+      await deleteDoc(doc(db, "foods", id));
+      showToast("Блюдо удалено");
+    };
+
+    window.loadAdminUsers = async () => {
+      if (!isAdmin) return;
+      const snap = await getDocs(collection(db, "users"));
+      const users = snap.docs.map(d => d.data()).filter(u => u.username !== "admin");
+      const box = document.getElementById("adminUsersList");
+      if (users.length === 0) {
+        box.innerHTML = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">Пока никто из друзей не зарегистрировался</div>`;
+        return;
+      }
+      box.innerHTML = users.map(u => `
+        <div class="glass-card rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-sm font-bold text-white">${escapeHtml(u.name || u.username)}</span>
+              <span class="text-xs text-slate-400 ml-1.5">@${escapeHtml(u.username)}</span>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${u.mode === "bulk" ? "bg-emerald-500/20 text-emerald-300" : "bg-orange-500/20 text-orange-300"}">
+              ${u.mode === "bulk" ? "Массонабор" : "Сушка"}
+            </span>
+          </div>
+          <div class="text-xs text-slate-400">Вес: ${u.weight} кг (цель ${u.targetWeight} кг) · Рост: ${u.height} см</div>
+          <div class="flex gap-2 pt-1">
+            <button onclick="adminResetUserPass('${u.username}')" class="flex-1 py-1.5 rounded-xl bg-slate-800 text-xs text-slate-200">Сбросить пароль</button>
+            <button onclick="adminDeleteUser('${u.username}')" class="px-3 py-1.5 rounded-xl bg-red-500/20 text-xs text-red-300">Удалить</button>
+          </div>
+        </div>
+      `).join("");
+    };
+
+    window.adminResetUserPass = async (username) => {
+      const np = prompt(`Введите новый пароль для @${username}:`);
+      if (!np || np.length < 4) return;
+      await updateDoc(doc(db, "users", username), { password: np });
+      showToast(`Пароль для @${username} обновлён`);
+    };
+
+    window.adminDeleteUser = async (username) => {
+      if (!confirm(`Удалить аккаунт @${username} безвозвратно?`)) return;
+      await deleteDoc(doc(db, "users", username));
+      showToast("Аккаунт удалён");
+      loadAdminUsers();
+    };
+
+    window.adminChangePassword = async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const p1 = document.getElementById("admNewPass").value;
+      const p2 = document.getElementById("admNewPass2").value;
+      if (p1 !== p2) {
+        showToast("Пароли не совпадают", true);
+        return;
+      }
+      await setDoc(doc(db, "config", "admin"), { password: p1 });
+      e.target.reset();
+      showToast("Пароль администратора изменён");
+    };
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    // INIT SESSION
+    async function initApp() {
+      try {
+        const saved = localStorage.getItem("fittrack_session");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          const snap = await getDoc(doc(db, "users", parsed.username));
+          if (snap.exists()) {
+            loginSuccess(snap.data(), !!parsed.isAdmin);
+            document.getElementById("loadingScreen").classList.add("hidden");
+            return;
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      document.getElementById("loadingScreen").classList.add("hidden");
+      document.getElementById("authView").classList.remove("hidden");
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
