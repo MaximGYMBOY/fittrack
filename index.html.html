@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FitTrack">
+  <meta name="theme-color" content="#0f172a">
+  <title>FitTrack — Сушка и Массонабор</title>
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Cpath d='M50 115 L75 65 L95 95 L115 55 L135 115' stroke='%2310b981' stroke-width='12' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='115' cy='55' r='8' fill='%23f97316'/%3E%3C/svg%3E">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.16);
+      --accent-glow: rgba(249, 115, 22, 0.35);
+    }
+    body.mode-bulk {
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --accent-glow: rgba(16, 185, 129, 0.35);
+    }
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0b1120;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    .safe-top {
+      padding-top: max(16px, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(14px, env(safe-area-inset-bottom));
+    }
+    .accent-bg { background-color: var(--accent); }
+    .accent-text { color: var(--accent); }
+    .accent-soft { background-color: var(--accent-soft); }
+    .accent-border { border-color: var(--accent); }
+    .accent-shadow { box-shadow: 0 8px 24px -6px var(--accent-glow); }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .input-dark {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #f8fafc;
+      transition: border-color 0.2s;
+    }
+    .input-dark:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+
+    /* NEW YEAR THEME */
+    body.ny-theme {
+      background-image: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12), transparent 55%);
+    }
+    body.ny-theme .glass-card {
+      border-color: rgba(186, 230, 253, 0.22);
+      box-shadow: 0 4px 20px -8px rgba(56, 189, 248, 0.18);
+    }
+    #snowContainer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      overflow: hidden;
+      display: none;
+    }
+    body.ny-theme #snowContainer {
+      display: block;
+    }
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      color: #e0f2fe;
+      opacity: 0.65;
+      user-select: none;
+      animation: snowfall linear infinite;
+    }
+    @keyframes snowfall {
+      0% { transform: translateY(-10px) translateX(0px); }
+      50% { transform: translateY(50vh) translateX(14px); }
+      100% { transform: translateY(105vh) translateX(-10px); }
+    }
+    .ny-garland {
+      display: none;
+      justify-content: space-around;
+      align-items: center;
+      height: 10px;
+      margin-bottom: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      padding-top: 3px;
+    }
+    body.ny-theme .ny-garland {
+      display: flex;
+    }
+    .ny-bulb {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      animation: twinkle 2.2s infinite ease-in-out;
+    }
+    .ny-bulb:nth-child(4n+1) { background: #f87171; box-shadow: 0 0 8px #f87171; animation-delay: 0s; }
+    .ny-bulb:nth-child(4n+2) { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; animation-delay: 0.55s; }
+    .ny-bulb:nth-child(4n+3) { background: #34d399; box-shadow: 0 0 8px #34d399; animation-delay: 1.1s; }
+    .ny-bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; animation-delay: 1.65s; }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .ny-hat { display: none; }
+    body.ny-theme .ny-hat { display: inline; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Snowfall Layer -->
+  <div id="snowContainer"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl text-sm font-medium shadow-xl border border-slate-700 bg-slate-900/95 text-white max-w-[90vw] text-center"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loadingScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0b1120]">
+    <div class="w-12 h-12 rounded-2xl accent-bg flex items-center justify-center mb-4 animate-pulse">
+      <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+      </svg>
+    </div>
+    <p class="text-slate-300 text-sm font-medium">Защищённое подключение к FitTrack...</p>
+  </div>
+
+  <!-- AUTH VIEW -->
+  <div id="authView" class="hidden min-h-screen flex flex-col justify-center px-5 py-8 safe-top safe-bottom max-w-md mx-auto w-full">
+    <div class="text-center mb-7">
+      <div class="w-16 h-16 rounded-3xl accent-bg accent-shadow mx-auto flex items-center justify-center mb-4">
+        <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+      </div>
+      <h1 class="text-3xl font-extrabold tracking-tight text-white"><span class="ny-hat">🎅 </span>FitTrack</h1>
+      <p class="text-slate-400 text-sm mt-1">Трекер сушки и массонабора · 🔒 Защищено</p>
+    </div>
+
+    <div class="glass-card rounded-3xl p-5">
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-900/80 rounded-2xl mb-5">
+        <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-sm font-semibold transition accent-bg text-white">Вход</button>
+        <button id="tabRegBtn" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl text-sm font-semibold transition text-slate-400">Регистрация</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1.5">Логин</label>
+          <input id="loginUser" type="text" required autocomplete="username" placeholder="Например, alex" class="w-full px-4 py-3 rounded-xl input-dark text-sm">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1.5">Пароль</label>
+          <input id="loginPass" type="password" required autocomplete="current-password" placeholder="Введите пароль" class="w-full px-4 py-3 rounded-xl input-dark text-sm">
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl accent-bg accent-shadow text-white font-bold text-sm active:scale-[0.98] transition">
+          Войти в аккаунт
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Логин (лат.)</label>
+            <input id="regUser" type="text" required placeholder="alex99" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Пароль (от 6 симв.)</label>
+            <input id="regPass" type="password" required minlength="6" placeholder="Мин. 6 симв." class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Имя</label>
+          <input id="regName" type="text" required placeholder="Как к тебе обращаться" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Пол</label>
+            <select id="regGender" class="w-full px-2.5 py-2.5 rounded-xl input-dark text-sm">
+              <option value="male">Муж</option>
+              <option value="female">Жен</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Возраст</label>
+            <input id="regAge" type="number" required min="12" max="99" value="25" class="w-full px-3 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Рост (см)</label>
+            <input id="regHeight" type="number" required min="120" max="230" value="178" class="w-full px-3 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Текущий вес (кг)</label>
+            <input id="regWeight" type="number" step="0.1" required min="30" max="250" value="80" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Целевой вес (кг)</label>
+            <input id="regTargetWeight" type="number" step="0.1" required min="30" max="250" value="75" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Активность</label>
+          <select id="regActivity" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+            <option value="1.2">Минимальная (сидячий образ)</option>
+            <option value="1.375" selected>Лёгкая (1–3 трен./нед)</option>
+            <option value="1.55">Средняя (3–5 трен./нед)</option>
+            <option value="1.725">Высокая (6–7 трен./нед)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Твоя цель</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="regMode" value="cut" checked class="peer hidden">
+              <div class="text-center py-2.5 rounded-xl border border-slate-700 peer-checked:border-orange-500 peer-checked:bg-orange-500/20 text-sm font-semibold">
+                🔥 Сушка
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="regMode" value="bulk" class="peer hidden">
+              <div class="text-center py-2.5 rounded-xl border border-slate-700 peer-checked:border-emerald-500 peer-checked:bg-emerald-500/20 text-sm font-semibold">
+                💪 Массонабор
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl accent-bg accent-shadow text-white font-bold text-sm active:scale-[0.98] transition mt-1">
+          Создать аккаунт
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP VIEW -->
+  <div id="appView" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full pb-24">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-[#0b1120]/90 backdrop-blur-md border-b border-slate-800/80 px-4 pb-3 safe-top">
+      <div class="ny-garland">
+        <span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span>
+        <span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span>
+        <span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span><span class="ny-bulb"></span>
+      </div>
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-extrabold tracking-tight text-white"><span class="ny-hat">🎅 </span>FitTrack</h1>
+            <span id="headerModeBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full accent-soft accent-text">Сушка</span>
+          </div>
+          <p id="headerGreeting" class="text-xs text-slate-400 mt-0.5">Привет!</p>
+        </div>
+        <button onclick="toggleModeQuick()" class="px-3 py-1.5 rounded-xl glass-card text-xs font-semibold text-slate-200 active:scale-95 transition">
+          Сменить режим
+        </button>
+      </div>
+    </header>
+
+    <!-- TAB 1: DIARY / DASHBOARD -->
+    <main id="tab-diary" class="p-4 space-y-4 fade-in">
+      <!-- Date Selector -->
+      <div class="flex items-center justify-between glass-card rounded-2xl px-3 py-2">
+        <button onclick="changeDiaryDate(-1)" class="w-9 h-9 rounded-xl bg-slate-800/80 flex items-center justify-center text-slate-300 active:scale-90">◀</button>
+        <div class="text-center">
+          <div id="diaryDateLabel" class="text-sm font-bold text-white">Сегодня</div>
+          <div id="diaryDateSub" class="text-[11px] text-slate-400"></div>
+        </div>
+        <button onclick="changeDiaryDate(1)" class="w-9 h-9 rounded-xl bg-slate-800/80 flex items-center justify-center text-slate-300 active:scale-90">▶</button>
+      </div>
+
+      <!-- Calorie Summary Card -->
+      <div class="glass-card rounded-3xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <p class="text-xs text-slate-400">Съедено сегодня</p>
+            <div class="flex items-baseline gap-1.5 mt-0.5">
+              <span id="calConsumed" class="text-3xl font-extrabold text-white">0</span>
+              <span class="text-xs text-slate-400">/ <span id="calTarget">2000</span> ккал</span>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-slate-400">Осталось</p>
+            <p id="calRemaining" class="text-xl font-bold accent-text mt-0.5">2000</p>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden mb-5">
+          <div id="calProgressBar" class="h-full accent-bg rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Macros -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-slate-900/70 rounded-2xl p-3 text-center">
+            <p class="text-[11px] text-slate-400">Белки</p>
+            <p class="text-sm font-bold text-sky-400 mt-0.5"><span id="pConsumed">0</span><span class="text-slate-500 font-normal">/<span id="pTarget">150</span>г</span></p>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="pBar" class="h-full bg-sky-400 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="bg-slate-900/70 rounded-2xl p-3 text-center">
+            <p class="text-[11px] text-slate-400">Жиры</p>
+            <p class="text-sm font-bold text-amber-400 mt-0.5"><span id="fConsumed">0</span><span class="text-slate-500 font-normal">/<span id="fTarget">65</span>г</span></p>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="fBar" class="h-full bg-amber-400 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="bg-slate-900/70 rounded-2xl p-3 text-center">
+            <p class="text-[11px] text-slate-400">Углеводы</p>
+            <p class="text-sm font-bold text-emerald-400 mt-0.5"><span id="cConsumed">0</span><span class="text-slate-500 font-normal">/<span id="cTarget">200</span>г</span></p>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="cBar" class="h-full bg-emerald-400 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="switchTab('foods')" class="py-3.5 px-4 rounded-2xl accent-bg accent-shadow text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition">
+          <span>+ Из базы блюд</span>
+        </button>
+        <button onclick="openCustomFoodModal()" class="py-3.5 px-4 rounded-2xl glass-card text-slate-200 font-semibold text-sm flex items-center justify-center gap-2 active:scale-95 transition">
+          <span>+ Своя запись</span>
+        </button>
+      </div>
+
+      <!-- Today's Meals -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-sm font-bold text-slate-200">Дневник питания</h2>
+          <span id="diaryCount" class="text-xs text-slate-400">0 записей</span>
+        </div>
+        <div id="diaryList" class="space-y-2.5"></div>
+      </div>
+    </main>
+
+    <!-- TAB 2: FOOD DATABASE -->
+    <main id="tab-foods" class="hidden p-4 space-y-4 fade-in">
+      <div class="glass-card rounded-2xl p-3 space-y-3">
+        <input id="foodSearch" type="text" oninput="renderFoodList()" placeholder="Поиск: курица, клубника, оливье, ростикс..." class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          <button onclick="setFoodFilter('all')" id="ff-all" class="px-3 py-1.5 rounded-xl text-xs font-semibold accent-bg text-white whitespace-nowrap">Все</button>
+          <button onclick="setFoodFilter('cut')" id="ff-cut" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">🔥 Сушка</button>
+          <button onclick="setFoodFilter('bulk')" id="ff-bulk" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">💪 Масса</button>
+          <button onclick="setFoodFilter('universal')" id="ff-universal" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">⚖️ База</button>
+          <button onclick="setFoodFilter('sweets')" id="ff-sweets" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">🍫 Батончики и сладкое</button>
+          <button onclick="setFoodFilter('drinks')" id="ff-drinks" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">☕ Кофе и напитки</button>
+          <button onclick="setFoodFilter('fastfood')" id="ff-fastfood" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">🍔 Фастфуд</button>
+        </div>
+      </div>
+
+      <div id="foodList" class="space-y-2.5"></div>
+    </main>
+
+    <!-- TAB 3: STRENGTH RECORDS -->
+    <main id="tab-strength" class="hidden p-4 space-y-4 fade-in">
+      <div class="glass-card rounded-3xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-extrabold text-white">🏋️ Силовые показатели</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Записывай веса и следи за ростом 1ПМ</p>
+        </div>
+        <button onclick="openCustomExerciseModal()" class="px-3.5 py-2 rounded-xl accent-bg accent-shadow text-white text-xs font-bold shrink-0 active:scale-95 transition">
+          + Упражнение
+        </button>
+      </div>
+
+      <div id="strengthList" class="space-y-3"></div>
+    </main>
+
+    <!-- TAB 3: PROFILE & PROGRESS -->
+    <main id="tab-profile" class="hidden p-4 space-y-4 fade-in">
+      <!-- Quick Weight Log -->
+      <div class="glass-card rounded-3xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-white">Записать вес сегодня</h2>
+            <p class="text-xs text-slate-400">Текущий: <span id="profCurrentWeight" class="text-white font-semibold">—</span> кг · Цель: <span id="profTargetWeight" class="accent-text font-semibold">—</span> кг</p>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <input id="newWeightInput" type="number" step="0.1" placeholder="Например, 78.5" class="flex-1 px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          <button onclick="logNewWeight()" class="px-5 py-2.5 rounded-xl accent-bg text-white font-bold text-sm active:scale-95 transition">Сохранить</button>
+        </div>
+      </div>
+
+      <!-- Weight Chart -->
+      <div class="glass-card rounded-3xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-white">График веса</h2>
+          <span id="weightDiffBadge" class="text-xs font-semibold text-slate-400"></span>
+        </div>
+        <div id="weightChartBox" class="w-full h-40 flex items-center justify-center bg-slate-900/60 rounded-2xl p-2"></div>
+        <div id="weightHistoryList" class="mt-3 space-y-1.5 max-h-40 overflow-y-auto no-scrollbar"></div>
+      </div>
+
+      <!-- Profile Settings -->
+      <form onsubmit="saveProfileSettings(event)" class="glass-card rounded-3xl p-4 space-y-3.5">
+        <h2 class="text-sm font-bold text-white">Мои параметры</h2>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Имя</label>
+          <input id="profName" type="text" required class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Пол</label>
+            <select id="profGender" class="w-full px-2.5 py-2.5 rounded-xl input-dark text-sm">
+              <option value="male">Муж</option>
+              <option value="female">Жен</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Возраст</label>
+            <input id="profAge" type="number" required class="w-full px-3 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Рост (см)</label>
+            <input id="profHeight" type="number" required class="w-full px-3 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Целевой вес (кг)</label>
+            <input id="profTarget" type="number" step="0.1" required class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Режим</label>
+            <select id="profMode" class="w-full px-3 py-2.5 rounded-xl input-dark text-sm">
+              <option value="cut">🔥 Сушка</option>
+              <option value="bulk">💪 Массонабор</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Активность</label>
+          <select id="profActivity" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+            <option value="1.2">Минимальная (сидячий образ)</option>
+            <option value="1.375">Лёгкая (1–3 трен./нед)</option>
+            <option value="1.55">Средняя (3–5 трен./нед)</option>
+            <option value="1.725">Высокая (6–7 трен./нед)</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl accent-bg text-white font-bold text-sm active:scale-95 transition">
+          Обновить параметры и пересчитать КБЖУ
+        </button>
+      </form>
+
+      <button onclick="handleLogout()" class="w-full py-3 rounded-2xl border border-red-500/40 bg-red-500/10 text-red-400 font-semibold text-sm active:scale-95 transition">
+        Выйти из аккаунта
+      </button>
+    </main>
+
+    <!-- TAB 4: ADMIN PANEL (ONLY FOR ADMIN) -->
+    <main id="tab-admin" class="hidden p-4 space-y-4 fade-in">
+      <div class="glass-card rounded-2xl p-1.5 grid grid-cols-3 gap-1">
+        <button onclick="switchAdminSub('foods')" id="admBtn-foods" class="py-2 rounded-xl text-xs font-bold accent-bg text-white">База блюд</button>
+        <button onclick="switchAdminSub('users')" id="admBtn-users" class="py-2 rounded-xl text-xs font-bold text-slate-400">Друзья</button>
+        <button onclick="switchAdminSub('security')" id="admBtn-security" class="py-2 rounded-xl text-xs font-bold text-slate-400">Доступ</button>
+      </div>
+
+      <!-- Admin Sub 1: Foods -->
+      <div id="admSub-foods" class="space-y-4">
+        <form onsubmit="adminSaveFood(event)" class="glass-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="admFoodFormTitle" class="text-sm font-bold text-white">Добавить блюдо в общую базу</h3>
+            <button type="button" id="admFoodCancelBtn" onclick="resetAdminFoodForm()" class="hidden text-xs text-slate-400 underline">Отмена</button>
+          </div>
+          <input type="hidden" id="admFoodId">
+          <input id="admFoodName" type="text" required placeholder="Название (напр. Куриная грудка)" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          <div class="grid grid-cols-2 gap-2.5">
+            <select id="admFoodCat" class="px-3 py-2.5 rounded-xl input-dark text-sm">
+              <option value="cut">🔥 Сушка</option>
+              <option value="bulk">💪 Массонабор</option>
+              <option value="universal">⚖️ База</option>
+              <option value="sweets">🍫 Батончики и сладкое</option>
+              <option value="drinks">☕ Кофе и напитки</option>
+              <option value="fastfood">🍔 Фастфуд</option>
+            </select>
+            <input id="admFoodCal" type="number" step="0.1" required placeholder="Ккал на 100г/мл" class="px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="admFoodP" type="number" step="0.1" required placeholder="Белки" class="px-3 py-2.5 rounded-xl input-dark text-sm">
+            <input id="admFoodF" type="number" step="0.1" required placeholder="Жиры" class="px-3 py-2.5 rounded-xl input-dark text-sm">
+            <input id="admFoodC" type="number" step="0.1" required placeholder="Углев." class="px-3 py-2.5 rounded-xl input-dark text-sm">
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl accent-bg text-white font-bold text-sm">Сохранить в общую базу</button>
+        </form>
+
+        <div id="adminFoodsList" class="space-y-2"></div>
+      </div>
+
+      <!-- Admin Sub 2: Users -->
+      <div id="admSub-users" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Пользователи приложения</h3>
+          <button onclick="loadAdminUsers()" class="text-xs accent-text font-semibold">Обновить</button>
+        </div>
+        <div id="adminUsersList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Admin Sub 3: Security & Global Theme -->
+      <div id="admSub-security" class="hidden space-y-4">
+        <div class="glass-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-white">❄️ Новогодняя тема для всех</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Снег, гирлянда и зимний стиль у всех пользователей</p>
+            </div>
+            <button id="nyThemeToggleBtn" onclick="toggleGlobalNyTheme()" class="px-4 py-2 rounded-xl text-xs font-bold accent-bg text-white shrink-0 active:scale-95 transition">
+              Вкл ❄️
+            </button>
+          </div>
+        </div>
+
+        <form onsubmit="adminChangePassword(event)" class="glass-card rounded-3xl p-4 space-y-3">
+          <h3 class="text-sm font-bold text-white">Смена пароля администратора</h3>
+          <p class="text-xs text-slate-400">Логин <code class="text-white">admin</code>. Пароль шифруется в Firebase Auth (минимум 6 символов).</p>
+          <input id="admNewPass" type="password" required minlength="6" placeholder="Новый пароль (от 6 симв.)" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          <input id="admNewPass2" type="password" required minlength="6" placeholder="Повторите новый пароль" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+          <button type="submit" class="w-full py-3 rounded-xl accent-bg text-white font-bold text-sm">Обновить пароль</button>
+        </form>
+      </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-[#0b1120]/95 backdrop-blur-lg border-t border-slate-800/90 safe-bottom">
+      <div id="navGrid" class="max-w-md mx-auto grid grid-cols-4 px-1 pt-2">
+        <button onclick="switchTab('diary')" id="nav-diary" class="flex flex-col items-center py-1 accent-text">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <span class="text-[10px] font-semibold mt-0.5">Дневник</span>
+        </button>
+        <button onclick="switchTab('foods')" id="nav-foods" class="flex flex-col items-center py-1 text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span class="text-[10px] font-semibold mt-0.5">База</span>
+        </button>
+        <button onclick="switchTab('strength')" id="nav-strength" class="flex flex-col items-center py-1 text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
+          <span class="text-[10px] font-semibold mt-0.5">Силовые</span>
+        </button>
+        <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center py-1 text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span class="text-[10px] font-semibold mt-0.5">Профиль</span>
+        </button>
+        <button onclick="switchTab('admin')" id="nav-admin" class="hidden flex-col items-center py-1 text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span class="text-[10px] font-semibold mt-0.5">Админ</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL: ADD FOOD FROM DB (GRAMS / ML) -->
+  <div id="gramModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-md rounded-3xl p-5 space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 id="gmTitle" class="text-base font-bold text-white">Блюдо</h3>
+          <p id="gmSub" class="text-xs text-slate-400 mt-0.5">На 100 г</p>
+        </div>
+        <button onclick="closeModal('gramModal')" class="text-slate-400 text-xl leading-none px-1">✕</button>
+      </div>
+      <div>
+        <label id="gmLabel" class="block text-xs text-slate-400 mb-1.5">Вес порции (граммы / мл)</label>
+        <input id="gmGrams" type="number" min="1" value="150" oninput="updateGramPreview()" class="w-full px-4 py-3 rounded-xl input-dark text-base font-bold">
+        <div class="flex gap-2 mt-2">
+          <button type="button" onclick="setGrams(50)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">50</button>
+          <button type="button" onclick="setGrams(100)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">100</button>
+          <button type="button" onclick="setGrams(200)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">200</button>
+          <button type="button" onclick="setGrams(300)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">300</button>
+        </div>
+      </div>
+      <div id="gmPreview" class="bg-slate-900/80 rounded-2xl p-3 text-center text-xs text-slate-300"></div>
+      <button onclick="confirmAddFood()" class="w-full py-3.5 rounded-xl accent-bg text-white font-bold text-sm">Добавить в дневник</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOM FOOD ENTRY -->
+  <div id="customFoodModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <form onsubmit="submitCustomFood(event)" class="glass-card w-full max-w-md rounded-3xl p-5 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Своя запись в дневник</h3>
+        <button type="button" onclick="closeModal('customFoodModal')" class="text-slate-400 text-xl leading-none px-1">✕</button>
+      </div>
+      <input id="cfName" type="text" required placeholder="Что съел (напр. Омлет с сыром)" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+      <div class="grid grid-cols-2 gap-2.5">
+        <input id="cfGrams" type="number" value="200" required placeholder="Граммы / мл" class="px-3.5 py-2.5 rounded-xl input-dark text-sm">
+        <input id="cfCal" type="number" required placeholder="Всего ккал" class="px-3.5 py-2.5 rounded-xl input-dark text-sm">
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <input id="cfP" type="number" step="0.1" value="0" placeholder="Белки (г)" class="px-3 py-2.5 rounded-xl input-dark text-sm">
+        <input id="cfF" type="number" step="0.1" value="0" placeholder="Жиры (г)" class="px-3 py-2.5 rounded-xl input-dark text-sm">
+        <input id="cfC" type="number" step="0.1" value="0" placeholder="Углев. (г)" class="px-3 py-2.5 rounded-xl input-dark text-sm">
+      </div>
+      <button type="submit" class="w-full py-3.5 rounded-xl accent-bg text-white font-bold text-sm">Сохранить запись</button>
+    </form>
+  </div>
+
+  <!-- MODAL: LOG STRENGTH RECORD -->
+  <div id="strengthModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <form onsubmit="submitStrengthRecord(event)" class="glass-card w-full max-w-md rounded-3xl p-5 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="smTitle" class="text-base font-bold text-white">Записать результат</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Введи рабочий вес и повторения</p>
+        </div>
+        <button type="button" onclick="closeModal('strengthModal')" class="text-slate-400 text-xl leading-none px-1">✕</button>
+      </div>
+      <input type="hidden" id="smExercise">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Вес (кг)</label>
+          <input id="smWeight" type="number" step="0.5" min="0" required placeholder="Напр. 80" oninput="update1RMPreview()" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-base font-bold">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Повторения</label>
+          <input id="smReps" type="number" min="1" max="100" required value="5" oninput="update1RMPreview()" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-base font-bold">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Дата</label>
+        <input id="smDate" type="date" required class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+      </div>
+      <div id="smPreview" class="bg-slate-900/80 rounded-2xl p-3 text-center text-xs text-slate-300"></div>
+      <button type="submit" class="w-full py-3.5 rounded-xl accent-bg text-white font-bold text-sm">Сохранить результат</button>
+    </form>
+  </div>
+
+  <!-- MODAL: ADD CUSTOM EXERCISE -->
+  <div id="customExerciseModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <form onsubmit="submitCustomExercise(event)" class="glass-card w-full max-w-md rounded-3xl p-5 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Новое упражнение</h3>
+        <button type="button" onclick="closeModal('customExerciseModal')" class="text-slate-400 text-xl leading-none px-1">✕</button>
+      </div>
+      <input id="ceName" type="text" required placeholder="Напр. Жим гантелей на наклонной" class="w-full px-3.5 py-2.5 rounded-xl input-dark text-sm">
+      <button type="submit" class="w-full py-3.5 rounded-xl accent-bg text-white font-bold text-sm">Добавить в список</button>
+    </form>
+  </div>
+
+  <!-- FIREBASE SDK & APP LOGIC -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      signOut, onAuthStateChanged, updatePassword
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
+      collection, getDocs, addDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB3XoOJLxDlKUy0an_6tw9c2OtNWaeou8Y",
+      authDomain: "fittrack-556ce.firebaseapp.com",
+      projectId: "fittrack-556ce",
+      storageBucket: "fittrack-556ce.firebasestorage.app",
+      messagingSenderId: "649228355229",
+      appId: "1:649228355229:web:9492ac9d6c64f14b8ff674"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const AUTH_DOMAIN_SUFFIX = "@fittrack.app";
+    const ADMIN_EMAIL = "admin" + AUTH_DOMAIN_SUFFIX;
+    const DEFAULT_ADMIN_PASS = "FitAdmin2026!";
+    const SEED_VERSION = 5;
+
+    const DEFAULT_FOODS = [
+      // Мясо, птица, рыба, яйца
+      { name: "Куриная грудка (филе)", category: "universal", cal: 113, p: 23.6, f: 1.9, c: 0.4 },
+      { name: "Куриное бедро (без кожи)", category: "universal", cal: 161, p: 19.7, f: 9.0, c: 0 },
+      { name: "Индейка (филе)", category: "universal", cal: 104, p: 21.6, f: 1.2, c: 0 },
+      { name: "Говядина нежирная", category: "universal", cal: 187, p: 20.0, f: 12.0, c: 0 },
+      { name: "Свинина (вырезка / корейка)", category: "bulk", cal: 165, p: 21.0, f: 9.0, c: 0 },
+      { name: "Фарш куриный (Петелинка / Троекурово)", category: "universal", cal: 143, p: 17.5, f: 8.0, c: 0.5 },
+      { name: "Фарш домашний (говядина/свинина)", category: "bulk", cal: 254, p: 15.0, f: 21.0, c: 0 },
+      { name: "Лосось / Сёмга", category: "universal", cal: 208, p: 20.4, f: 13.4, c: 0 },
+      { name: "Минтай (филе)", category: "cut", cal: 72, p: 15.9, f: 0.9, c: 0 },
+      { name: "Тунец в собственном соку (консервы)", category: "cut", cal: 96, p: 21.0, f: 1.0, c: 0 },
+      { name: "Креветки варёные", category: "cut", cal: 95, p: 20.5, f: 1.2, c: 0 },
+      { name: "Яйцо куриное", category: "universal", cal: 155, p: 12.7, f: 11.5, c: 0.7 },
+      { name: "Белок яичный", category: "universal", cal: 48, p: 11.0, f: 0.2, c: 0.7 },
+      { name: "Желток яичный", category: "universal", cal: 322, p: 16.0, f: 26.5, c: 3.6 },
+      { name: "Ветчина из индейки (Индилайт / Империя вкуса)", category: "cut", cal: 110, p: 13.0, f: 5.5, c: 2.0 },
+      { name: "Сосиски молочные (Вязанка / Папа Может)", category: "bulk", cal: 235, p: 11.0, f: 20.0, c: 2.5 },
+
+      // Молочка (Пятёрочка, Магнит, Метрополис)
+      { name: "Творог 5% (Простоквашино / Савушкин)", category: "universal", cal: 121, p: 17.2, f: 5.0, c: 1.8 },
+      { name: "Творог обезжиренный 0.1–1%", category: "cut", cal: 85, p: 18.0, f: 0.5, c: 1.8 },
+      { name: "Творог мягкий 5% (Савушкин)", category: "universal", cal: 105, p: 10.0, f: 5.0, c: 3.5 },
+      { name: "Греческий йогурт Teos 2%", category: "universal", cal: 67, p: 8.0, f: 2.0, c: 4.2 },
+      { name: "Йогурт питьевой Exponenta High-Pro", category: "universal", cal: 60, p: 12.0, f: 0.1, c: 2.5 },
+      { name: "Молоко 2.5%", category: "universal", cal: 52, p: 2.8, f: 2.5, c: 4.7 },
+      { name: "Кефир 1%", category: "cut", cal: 40, p: 3.0, f: 1.0, c: 4.0 },
+      { name: "Сметана 15%", category: "universal", cal: 162, p: 2.6, f: 15.0, c: 3.6 },
+      { name: "Сыр Российский / Тильзитер 45%", category: "bulk", cal: 345, p: 24.0, f: 27.0, c: 0 },
+      { name: "Сыр лёгкий 15–20% (Тысяча Озёр / Натура)", category: "cut", cal: 245, p: 30.0, f: 14.0, c: 0 },
+      { name: "Сыр творожный (Almette / Hochland)", category: "universal", cal: 265, p: 6.5, f: 25.0, c: 3.5 },
+      { name: "Моцарелла (в рассоле)", category: "universal", cal: 240, p: 18.0, f: 18.0, c: 1.0 },
+      { name: "Сырок глазированный (Б.Ю. Александров)", category: "sweets", cal: 405, p: 8.5, f: 26.5, c: 33.0 },
+
+      // Крупы, гарниры, хлеб
+      { name: "Гречка (варёная)", category: "universal", cal: 110, p: 4.2, f: 1.1, c: 21.3 },
+      { name: "Гречка (сухая)", category: "universal", cal: 343, p: 12.6, f: 3.3, c: 62.1 },
+      { name: "Рис белый (варёный)", category: "bulk", cal: 130, p: 2.7, f: 0.3, c: 28.2 },
+      { name: "Рис (сухой)", category: "bulk", cal: 344, p: 6.7, f: 0.7, c: 78.9 },
+      { name: "Овсянка / Геркулес (сухая)", category: "universal", cal: 352, p: 12.3, f: 6.1, c: 59.5 },
+      { name: "Макароны твёрдых сортов (варёные)", category: "bulk", cal: 140, p: 5.0, f: 0.8, c: 28.0 },
+      { name: "Макароны (сухие)", category: "bulk", cal: 350, p: 12.0, f: 1.5, c: 71.0 },
+      { name: "Картофель отварной", category: "universal", cal: 82, p: 2.0, f: 0.4, c: 16.7 },
+      { name: "Булгур (варёный)", category: "universal", cal: 83, p: 3.1, f: 0.2, c: 18.6 },
+      { name: "Хлебцы цельнозерновые (Dr.Korner)", category: "cut", cal: 310, p: 10.0, f: 2.5, c: 60.0 },
+      { name: "Хлеб Дарницкий", category: "universal", cal: 206, p: 6.6, f: 1.1, c: 41.0 },
+      { name: "Батон нарезной", category: "bulk", cal: 265, p: 7.5, f: 3.0, c: 51.0 },
+      { name: "Лаваш тонкий армянский", category: "universal", cal: 236, p: 8.1, f: 1.0, c: 48.0 },
+
+      // Овощи, фрукты, орехи, масла
+      { name: "Огурцы и помидоры (салат)", category: "universal", cal: 18, p: 0.9, f: 0.2, c: 3.4 },
+      { name: "Огурец свежий", category: "universal", cal: 15, p: 0.8, f: 0.1, c: 2.8 },
+      { name: "Помидор свежий", category: "universal", cal: 20, p: 1.1, f: 0.2, c: 3.7 },
+      { name: "Брокколи", category: "cut", cal: 34, p: 2.8, f: 0.4, c: 6.6 },
+      { name: "Банан", category: "bulk", cal: 89, p: 1.1, f: 0.3, c: 22.8 },
+      { name: "Яблоко", category: "universal", cal: 52, p: 0.4, f: 0.4, c: 11.8 },
+      { name: "Апельсин / Мандарин", category: "cut", cal: 43, p: 0.9, f: 0.2, c: 8.5 },
+      { name: "Авокадо", category: "universal", cal: 160, p: 2.0, f: 14.7, c: 8.5 },
+
+      // Ягоды (на 100 г)
+      { name: "Клубника свежая", category: "universal", cal: 32, p: 0.7, f: 0.3, c: 7.7 },
+      { name: "Малина свежая", category: "universal", cal: 46, p: 0.8, f: 0.5, c: 8.3 },
+      { name: "Голубика", category: "universal", cal: 57, p: 0.7, f: 0.3, c: 14.5 },
+      { name: "Черника", category: "universal", cal: 44, p: 1.1, f: 0.6, c: 7.6 },
+      { name: "Вишня", category: "universal", cal: 52, p: 0.8, f: 0.2, c: 10.6 },
+      { name: "Черешня", category: "universal", cal: 50, p: 1.1, f: 0.4, c: 11.5 },
+      { name: "Ежевика", category: "universal", cal: 43, p: 1.4, f: 0.5, c: 9.6 },
+      { name: "Смородина (чёрная / красная)", category: "universal", cal: 44, p: 1.0, f: 0.4, c: 7.3 },
+      { name: "Арахисовая паста", category: "bulk", cal: 588, p: 25.0, f: 50.0, c: 20.0 },
+      { name: "Миндаль / Грецкий орех", category: "bulk", cal: 615, p: 18.0, f: 55.0, c: 13.0 },
+      { name: "Масло оливковое / подсолнечное", category: "universal", cal: 884, p: 0, f: 100.0, c: 0 },
+
+      // Протеиновые батончики и спортпит
+      { name: "Сывороточный протеин (порошок)", category: "universal", cal: 380, p: 78.0, f: 5.0, c: 6.0 },
+      { name: "Батончик Bombbar протеиновый", category: "sweets", cal: 295, p: 33.0, f: 7.5, c: 8.0 },
+      { name: "Батончик Chikalab (в шоколаде)", category: "sweets", cal: 345, p: 30.0, f: 16.0, c: 10.0 },
+      { name: "Батончик Snaq Fabriq (Snaqer)", category: "sweets", cal: 410, p: 20.0, f: 24.0, c: 12.0 },
+      { name: "Батончик ProteinRex", category: "sweets", cal: 350, p: 25.0, f: 15.0, c: 18.0 },
+      { name: "Печенье протеиновое Bombbar", category: "sweets", cal: 320, p: 25.0, f: 12.0, c: 15.0 },
+
+      // Сладости и батончики из Пятёрочки / Магнита / Метрополиса
+      { name: "Батончик Snickers", category: "sweets", cal: 507, p: 8.6, f: 27.9, c: 54.6 },
+      { name: "Батончик Mars", category: "sweets", cal: 455, p: 4.1, f: 16.6, c: 71.0 },
+      { name: "Батончик Twix", category: "sweets", cal: 495, p: 4.5, f: 24.0, c: 64.6 },
+      { name: "Батончик Bounty", category: "sweets", cal: 484, p: 3.7, f: 25.7, c: 58.9 },
+      { name: "Батончик Goodmix / KitKat", category: "sweets", cal: 518, p: 6.5, f: 27.0, c: 61.0 },
+      { name: "Батончик Milky Way", category: "sweets", cal: 448, p: 3.3, f: 16.1, c: 71.7 },
+      { name: "Шоколад молочный (Alpen Gold / Milka)", category: "sweets", cal: 530, p: 6.0, f: 29.5, c: 59.0 },
+      { name: "Шоколад горький 70–75% (Бабаевский)", category: "sweets", cal: 545, p: 10.5, f: 38.0, c: 34.0 },
+      { name: "Зефир классический (Шармэль)", category: "sweets", cal: 326, p: 0.8, f: 0, c: 80.5 },
+      { name: "Пастила Белёвская (без сахара)", category: "sweets", cal: 250, p: 2.5, f: 0, c: 60.0 },
+      { name: "Мармелад жевательный (Fruittella / Бон Пари)", category: "sweets", cal: 335, p: 5.0, f: 0.2, c: 78.0 },
+      { name: "Печенье Юбилейное", category: "sweets", cal: 465, p: 7.5, f: 19.0, c: 65.0 },
+      { name: "Мороженое пломбир (Коровка из Кореновки)", category: "sweets", cal: 240, p: 3.7, f: 15.0, c: 22.0 },
+      { name: "Чипсы Lay's (классические)", category: "sweets", cal: 520, p: 6.0, f: 32.0, c: 53.0 },
+
+      // Кофе и напитки (на 100 мл)
+      { name: "Американо / Эспрессо (без сахара)", category: "drinks", cal: 2, p: 0.2, f: 0, c: 0.3 },
+      { name: "Капучино (на молоке, без сахара)", category: "drinks", cal: 42, p: 2.3, f: 2.1, c: 3.5 },
+      { name: "Латте (на молоке, без сахара)", category: "drinks", cal: 48, p: 2.6, f: 2.3, c: 4.2 },
+      { name: "Раф кофе (сливки + сироп)", category: "drinks", cal: 115, p: 1.8, f: 6.5, c: 12.5 },
+      { name: "Капучино на альтернативном молоке", category: "drinks", cal: 46, p: 1.0, f: 1.8, c: 6.5 },
+      { name: "Кофе 3 в 1 (готовый напиток)", category: "drinks", cal: 35, p: 0.5, f: 1.0, c: 6.0 },
+      { name: "Чай чёрный / зелёный (без сахара)", category: "drinks", cal: 1, p: 0, f: 0, c: 0.2 },
+      { name: "Добрый Кола / Coca-Cola", category: "drinks", cal: 42, p: 0, f: 0, c: 10.6 },
+      { name: "Добрый Кола Без сахара (Zero)", category: "drinks", cal: 0.3, p: 0, f: 0, c: 0 },
+      { name: "Энергетик Adrenaline Rush / Burn", category: "drinks", cal: 52, p: 0, f: 0, c: 12.8 },
+      { name: "Энергетик Без сахара (Zero)", category: "drinks", cal: 3, p: 0, f: 0, c: 0.5 },
+      { name: "Сок апельсиновый / яблочный (Добрый / J7)", category: "drinks", cal: 45, p: 0.5, f: 0, c: 10.8 },
+      { name: "Морс ягодный", category: "drinks", cal: 42, p: 0.1, f: 0, c: 10.2 },
+      { name: "Квас (Очаковский / Русский Дар)", category: "drinks", cal: 30, p: 0.2, f: 0, c: 6.5 },
+      { name: "Пиво светлое (4.5%)", category: "drinks", cal: 43, p: 0.3, f: 0, c: 3.5 },
+      { name: "Шампанское (брют / полусладкое)", category: "drinks", cal: 80, p: 0.2, f: 0, c: 5.0 },
+
+      // Новогодний стол
+      { name: "Салат Оливье (с майонезом)", category: "bulk", cal: 198, p: 5.4, f: 15.6, c: 9.0 },
+      { name: "Селёдка под шубой", category: "bulk", cal: 193, p: 6.1, f: 14.5, c: 9.5 },
+      { name: "Холодец (говядина / свинина)", category: "universal", cal: 135, p: 15.5, f: 7.5, c: 1.0 },
+      { name: "Салат Крабовый", category: "bulk", cal: 165, p: 5.8, f: 11.2, c: 10.5 },
+      { name: "Бутерброд с красной икрой и маслом", category: "bulk", cal: 295, p: 10.5, f: 16.5, c: 25.0 },
+
+      // Фастфуд: Ростикс (KFC) — на 100 г
+      { name: "Ростикс: Шефбургер", category: "fastfood", cal: 235, p: 13.5, f: 9.5, c: 23.5 },
+      { name: "Ростикс: Твистер (Оригинальный / Острый)", category: "fastfood", cal: 215, p: 11.5, f: 8.5, c: 23.0 },
+      { name: "Ростикс: Боксмастер", category: "fastfood", cal: 225, p: 11.0, f: 9.5, c: 24.0 },
+      { name: "Ростикс: Ай-Твистер", category: "fastfood", cal: 220, p: 10.5, f: 8.0, c: 26.0 },
+      { name: "Ростикс: Стрипсы (Оригинальные / Острые)", category: "fastfood", cal: 255, p: 19.5, f: 12.5, c: 16.0 },
+      { name: "Ростикс: Острые крылышки", category: "fastfood", cal: 315, p: 18.0, f: 20.5, c: 14.5 },
+      { name: "Ростикс: Ножка куриная", category: "fastfood", cal: 245, p: 18.5, f: 14.5, c: 10.0 },
+      { name: "Ростикс: Наггетсы", category: "fastfood", cal: 260, p: 15.5, f: 13.5, c: 19.0 },
+      { name: "Ростикс: Картофель фри", category: "fastfood", cal: 290, p: 3.5, f: 14.0, c: 37.5 },
+
+      // Фастфуд: Бургер Кинг — на 100 г
+      { name: "Бургер Кинг: Воппер", category: "fastfood", cal: 232, p: 10.5, f: 13.5, c: 17.5 },
+      { name: "Бургер Кинг: Воппер Джуниор", category: "fastfood", cal: 238, p: 10.5, f: 13.0, c: 19.5 },
+      { name: "Бургер Кинг: Чизбургер", category: "fastfood", cal: 255, p: 12.5, f: 11.5, c: 25.0 },
+      { name: "Бургер Кинг: Чикенбургер", category: "fastfood", cal: 240, p: 9.5, f: 10.5, c: 26.5 },
+      { name: "Бургер Кинг: Цезарь Ролл", category: "fastfood", cal: 225, p: 11.0, f: 10.5, c: 21.5 },
+      { name: "Бургер Кинг: Шримп Ролл", category: "fastfood", cal: 215, p: 8.5, f: 9.5, c: 24.0 },
+      { name: "Бургер Кинг: Кинг Наггетс", category: "fastfood", cal: 265, p: 14.5, f: 15.0, c: 18.0 },
+      { name: "Бургер Кинг: Кинг Фри (картофель)", category: "fastfood", cal: 295, p: 3.5, f: 14.5, c: 37.5 },
+      { name: "Бургер Кинг: Луковые колечки", category: "fastfood", cal: 310, p: 4.5, f: 16.5, c: 36.0 },
+
+      // Фастфуд: Вкусно — и точка (Макдональдс) — на 100 г
+      { name: "Вкусно и точка: Биг Хит", category: "fastfood", cal: 240, p: 12.0, f: 12.5, c: 20.0 },
+      { name: "Вкусно и точка: Биг Спешиал", category: "fastfood", cal: 245, p: 13.0, f: 14.5, c: 15.5 },
+      { name: "Вкусно и точка: Гранд", category: "fastfood", cal: 260, p: 15.0, f: 13.5, c: 19.5 },
+      { name: "Вкусно и точка: Чизбургер", category: "fastfood", cal: 252, p: 13.5, f: 10.5, c: 26.0 },
+      { name: "Вкусно и точка: Двойной Чизбургер", category: "fastfood", cal: 265, p: 16.0, f: 13.5, c: 19.5 },
+      { name: "Вкусно и точка: Чикен Премьер", category: "fastfood", cal: 238, p: 11.5, f: 11.0, c: 23.0 },
+      { name: "Вкусно и точка: Чикенбургер", category: "fastfood", cal: 245, p: 10.5, f: 9.5, c: 29.0 },
+      { name: "Вкусно и точка: Цезарь Ролл", category: "fastfood", cal: 222, p: 11.5, f: 9.5, c: 22.5 },
+      { name: "Вкусно и точка: Шримп Ролл", category: "fastfood", cal: 215, p: 9.0, f: 9.0, c: 24.5 },
+      { name: "Вкусно и точка: Наггетсы", category: "fastfood", cal: 255, p: 15.5, f: 13.5, c: 18.0 },
+      { name: "Вкусно и точка: Картофель фри", category: "fastfood", cal: 292, p: 3.6, f: 14.2, c: 37.0 },
+      { name: "Вкусно и точка: Макфлурри / Айс Де Люкс", category: "fastfood", cal: 165, p: 3.5, f: 5.5, c: 25.5 }
+    ];
+
+    let currentUid = null;
+    let currentUser = null;
+    let isAdmin = false;
+    let foodsCache = [];
+    let currentFoodFilter = "all";
+    let selectedFoodForModal = null;
+    let currentDiaryDate = getTodayStr();
+    let foodsUnsub = null;
+    let themeUnsub = null;
+    let globalNyEnabled = true;
+    let pendingRegProfile = null;
+
+    const DEFAULT_EXERCISES = [
+      "Жим лёжа",
+      "Приседания со штангой",
+      "Становая тяга",
+      "Жим стоя (армейский)",
+      "Подтягивания"
+    ];
+
+    function initSnowflakes() {
+      const box = document.getElementById("snowContainer");
+      if (!box || box.childElementCount > 0) return;
+      for (let i = 0; i < 22; i++) {
+        const el = document.createElement("span");
+        el.className = "snowflake";
+        el.textContent = i % 3 === 0 ? "❄" : "•";
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.fontSize = (i % 3 === 0 ? 10 + Math.random() * 6 : 8 + Math.random() * 6) + "px";
+        el.style.animationDuration = (7 + Math.random() * 8) + "s";
+        el.style.animationDelay = (-Math.random() * 15) + "s";
+        box.appendChild(el);
+      }
+    }
+    initSnowflakes();
+
+    function applyNyTheme(enabled) {
+      globalNyEnabled = !!enabled;
+      document.body.classList.toggle("ny-theme", globalNyEnabled);
+      const btn = document.getElementById("nyThemeToggleBtn");
+      if (btn) {
+        btn.textContent = globalNyEnabled ? "Вкл ❄️" : "Выкл";
+        btn.className = `px-4 py-2 rounded-xl text-xs font-bold shrink-0 active:scale-95 transition ${
+          globalNyEnabled ? "accent-bg text-white" : "bg-slate-800 text-slate-400"
+        }`;
+      }
+    }
+
+    function subscribeGlobalTheme() {
+      if (themeUnsub) themeUnsub();
+      themeUnsub = onSnapshot(doc(db, "config", "theme"), (snap) => {
+        if (snap.exists() && typeof snap.data().newYear === "boolean") {
+          applyNyTheme(snap.data().newYear);
+        } else {
+          applyNyTheme(true);
+        }
+      }, () => {
+        applyNyTheme(true);
+      });
+    }
+
+    window.toggleGlobalNyTheme = async () => {
+      if (!isAdmin) return;
+      const next = !globalNyEnabled;
+      applyNyTheme(next);
+      try {
+        await setDoc(doc(db, "config", "theme"), { newYear: next }, { merge: true });
+        showToast(next ? "Новогодняя тема включена для всех ❄️" : "Новогодняя тема выключена для всех");
+      } catch (err) {
+        console.error(err);
+        showToast("Ошибка сохранения темы", true);
+      }
+    };
+
+    function normalizeFood(raw, id) {
+      const cal = Number(raw.cal ?? raw.kcal ?? raw.calories ?? 0) || 0;
+      const p = Number(raw.p ?? raw.protein ?? raw.proteins ?? 0) || 0;
+      const f = Number(raw.f ?? raw.fat ?? raw.fats ?? 0) || 0;
+      const c = Number(raw.c ?? raw.carb ?? raw.carbs ?? 0) || 0;
+      return {
+        ...raw,
+        id,
+        name: raw.name || "Без названия",
+        category: raw.category || "universal",
+        cal,
+        p,
+        f,
+        c
+      };
+    }
+
+    function getTodayStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = `fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-sm font-medium shadow-xl border max-w-[90vw] text-center ${
+        isError ? "border-red-500/50 bg-red-950/95 text-red-100" : "border-slate-700 bg-slate-900/95 text-white"
+      }`;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3000);
+    }
+
+    function calcTargets(u) {
+      const w = Number(u.weight) || 75;
+      const h = Number(u.height) || 175;
+      const a = Number(u.age) || 25;
+      const act = Number(u.activity) || 1.375;
+      const bmr = u.gender === "female"
+        ? (10 * w + 6.25 * h - 5 * a - 161)
+        : (10 * w + 6.25 * h - 5 * a + 5);
+      const tdee = bmr * act;
+      const mode = u.mode || "cut";
+      const cal = Math.round(mode === "cut" ? tdee * 0.82 : tdee * 1.15);
+      const p = Math.round(w * (mode === "cut" ? 2.1 : 1.9));
+      const f = Math.round(w * (mode === "cut" ? 0.8 : 1.0));
+      const c = Math.max(50, Math.round((cal - p * 4 - f * 9) / 4));
+      return { cal, p, f, c };
+    }
+
+    function applyTheme(mode) {
+      if (mode === "bulk") {
+        document.body.classList.add("mode-bulk");
+        document.getElementById("headerModeBadge").textContent = "💪 Массонабор";
+      } else {
+        document.body.classList.remove("mode-bulk");
+        document.getElementById("headerModeBadge").textContent = "🔥 Сушка";
+      }
+    }
+
+    async function ensureDefaultFoods() {
+      if (!isAdmin) return;
+      try {
+        const seedRef = doc(db, "config", "seed");
+        const seedSnap = await getDoc(seedRef);
+        const currentVer = seedSnap.exists() ? (seedSnap.data().version || 0) : 0;
+
+        if (currentVer < SEED_VERSION) {
+          const snap = await getDocs(collection(db, "foods"));
+          const existingMap = new Map();
+          snap.docs.forEach(d => {
+            const key = (d.data().name || "").trim().toLowerCase();
+            if (key) existingMap.set(key, d.id);
+          });
+          let added = 0;
+          let updated = 0;
+          for (const item of DEFAULT_FOODS) {
+            const key = item.name.trim().toLowerCase();
+            if (existingMap.has(key)) {
+              await updateDoc(doc(db, "foods", existingMap.get(key)), item);
+              updated++;
+            } else {
+              await addDoc(collection(db, "foods"), item);
+              added++;
+            }
+          }
+          await setDoc(seedRef, { version: SEED_VERSION }, { merge: true });
+          if (added > 0 || updated > 0) {
+            showToast(`База синхронизирована: +${added}, обновлено ${updated}`);
+          }
+        }
+      } catch (e) {
+        console.warn("Seed check skipped:", e);
+      }
+    }
+
+    function subscribeFoods() {
+      if (foodsUnsub) foodsUnsub();
+      foodsUnsub = onSnapshot(collection(db, "foods"), (snap) => {
+        foodsCache = snap.docs
+          .map(d => normalizeFood(d.data(), d.id))
+          .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ru"));
+        renderFoodList();
+        if (isAdmin) renderAdminFoods();
+      }, (err) => {
+        console.error("Foods snapshot error:", err);
+      });
+    }
+
+    // AUTH LOGIC (Firebase Authentication)
+    window.switchAuthTab = (tab) => {
+      const isLogin = tab === "login";
+      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("registerForm").classList.toggle("hidden", isLogin);
+      document.getElementById("tabLoginBtn").className = `py-2.5 rounded-xl text-sm font-semibold transition ${isLogin ? "accent-bg text-white" : "text-slate-400"}`;
+      document.getElementById("tabRegBtn").className = `py-2.5 rounded-xl text-sm font-semibold transition ${!isLogin ? "accent-bg text-white" : "text-slate-400"}`;
+    };
+
+    window.handleLogin = async (e) => {
+      e.preventDefault();
+      const rawUser = document.getElementById("loginUser").value.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
+      const pass = document.getElementById("loginPass").value;
+      if (!rawUser || !pass) return;
+      const email = rawUser + AUTH_DOMAIN_SUFFIX;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        // Автосоздание защищённого аккаунта admin при самом первом входе со стандартным паролем
+        if (rawUser === "admin" && pass === DEFAULT_ADMIN_PASS &&
+            (err.code === "auth/invalid-credential" || err.code === "auth/user-not-found")) {
+          try {
+            await createUserWithEmailAndPassword(auth, ADMIN_EMAIL, DEFAULT_ADMIN_PASS);
+            showToast("Защищённый аккаунт админа активирован!");
+            return;
+          } catch (createErr) {
+            if (createErr.code === "auth/email-already-in-use") {
+              showToast("Неверный пароль администратора", true);
+              return;
+            }
+            console.error(createErr);
+            showToast("Включите Email/Password в Firebase Authentication", true);
+            return;
+          }
+        }
+        console.error(err);
+        if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found") {
+          showToast("Неверный логин или пароль", true);
+        } else if (err.code === "auth/operation-not-allowed") {
+          showToast("Включите Email/Password в Firebase Authentication", true);
+        } else {
+          showToast("Ошибка входа: " + err.code, true);
+        }
+      }
+    };
+
+    window.handleRegister = async (e) => {
+      e.preventDefault();
+      const rawUser = document.getElementById("regUser").value.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
+      const pass = document.getElementById("regPass").value;
+      const name = document.getElementById("regName").value.trim();
+
+      if (!rawUser || rawUser.length < 2) {
+        showToast("Логин должен быть на латинице (мин. 2 символа)", true);
+        return;
+      }
+      if (rawUser === "admin") {
+        showToast("Логин admin зарезервирован", true);
+        return;
+      }
+      if (pass.length < 6) {
+        showToast("Пароль должен быть не короче 6 символов", true);
+        return;
+      }
+
+      const weight = parseFloat(document.getElementById("regWeight").value);
+      const mode = document.querySelector('input[name="regMode"]:checked').value;
+      pendingRegProfile = {
+        username: rawUser,
+        name: name || rawUser,
+        gender: document.getElementById("regGender").value,
+        age: parseInt(document.getElementById("regAge").value, 10),
+        height: parseInt(document.getElementById("regHeight").value, 10),
+        weight: weight,
+        targetWeight: parseFloat(document.getElementById("regTargetWeight").value),
+        activity: parseFloat(document.getElementById("regActivity").value),
+        mode: mode,
+        weightHistory: [{ date: getTodayStr(), weight: weight }],
+        diary: {},
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        await createUserWithEmailAndPassword(auth, rawUser + AUTH_DOMAIN_SUFFIX, pass);
+        showToast("Аккаунт создан и защищён!");
+      } catch (err) {
+        pendingRegProfile = null;
+        console.error(err);
+        if (err.code === "auth/email-already-in-use") {
+          showToast("Этот логин уже занят", true);
+        } else if (err.code === "auth/weak-password") {
+          showToast("Слишком простой пароль (нужно от 6 символов)", true);
+        } else if (err.code === "auth/operation-not-allowed") {
+          showToast("Включите Email/Password в Firebase Authentication", true);
+        } else {
+          showToast("Ошибка регистрации: " + err.code, true);
+        }
+      }
+    };
+
+    onAuthStateChanged(auth, async (fbUser) => {
+      if (!fbUser) {
+        currentUid = null;
+        currentUser = null;
+        isAdmin = false;
+        if (foodsUnsub) foodsUnsub();
+        if (themeUnsub) themeUnsub();
+        applyNyTheme(true);
+        document.getElementById("loadingScreen").classList.add("hidden");
+        document.getElementById("appView").classList.add("hidden");
+        document.getElementById("authView").classList.remove("hidden");
+        document.body.classList.remove("mode-bulk");
+        return;
+      }
+
+      try {
+        currentUid = fbUser.uid;
+        isAdmin = (fbUser.email || "").toLowerCase() === ADMIN_EMAIL;
+        const usernameFromEmail = (fbUser.email || "").replace(AUTH_DOMAIN_SUFFIX, "");
+        const userRef = doc(db, "users", currentUid);
+        const snap = await getDoc(userRef);
+
+        if (snap.exists()) {
+          currentUser = snap.data();
+        } else if (pendingRegProfile) {
+          currentUser = { ...pendingRegProfile, uid: currentUid };
+          pendingRegProfile = null;
+          await setDoc(userRef, currentUser);
+        } else {
+          currentUser = {
+            uid: currentUid,
+            username: usernameFromEmail,
+            name: isAdmin ? "Администратор" : usernameFromEmail,
+            gender: "male",
+            age: 26,
+            height: 178,
+            weight: 80,
+            targetWeight: 75,
+            activity: 1.55,
+            mode: "cut",
+            weightHistory: [{ date: getTodayStr(), weight: 80 }],
+            diary: {},
+            createdAt: new Date().toISOString()
+          };
+          await setDoc(userRef, currentUser);
+        }
+
+        document.getElementById("loadingScreen").classList.add("hidden");
+        document.getElementById("authView").classList.add("hidden");
+        document.getElementById("appView").classList.remove("hidden");
+
+        const navGrid = document.getElementById("navGrid");
+        const navAdmin = document.getElementById("nav-admin");
+        if (isAdmin) {
+          navGrid.classList.remove("grid-cols-4");
+          navGrid.classList.add("grid-cols-5");
+          navAdmin.classList.remove("hidden");
+          navAdmin.classList.add("flex");
+        } else {
+          navGrid.classList.remove("grid-cols-5");
+          navGrid.classList.add("grid-cols-4");
+          navAdmin.classList.add("hidden");
+          navAdmin.classList.remove("flex");
+        }
+
+        document.getElementById("headerGreeting").textContent = `Привет, ${currentUser.name || currentUser.username}!`;
+        applyTheme(currentUser.mode);
+        subscribeGlobalTheme();
+        await ensureDefaultFoods();
+        subscribeFoods();
+        renderDiary();
+        renderStrength();
+        renderProfile();
+        switchTab("diary");
+      } catch (err) {
+        console.error("Auth load error:", err);
+        document.getElementById("loadingScreen").classList.add("hidden");
+        showToast("Ошибка доступа к базе (проверьте Правила Firestore)", true);
+      }
+    });
+
+    window.handleLogout = async () => {
+      await signOut(auth);
+      showToast("Вы вышли из аккаунта");
+    };
+
+    async function saveUserToCloud() {
+      if (!currentUser || !currentUid) return;
+      const ref = doc(db, "users", currentUid);
+      await setDoc(ref, currentUser, { merge: true });
+    }
+
+    // NAVIGATION
+    window.switchTab = (tab) => {
+      ["diary", "foods", "strength", "profile", "admin"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (navBtn) {
+          navBtn.classList.toggle("accent-text", t === tab);
+          navBtn.classList.toggle("text-slate-400", t !== tab);
+        }
+      });
+      if (tab === "profile") renderProfile();
+      if (tab === "foods") renderFoodList();
+      if (tab === "strength") renderStrength();
+      if (tab === "admin" && isAdmin) {
+        renderAdminFoods();
+        loadAdminUsers();
+      }
+    };
+
+    window.toggleModeQuick = async () => {
+      if (!currentUser) return;
+      currentUser.mode = currentUser.mode === "cut" ? "bulk" : "cut";
+      applyTheme(currentUser.mode);
+      renderDiary();
+      renderProfile();
+      await saveUserToCloud();
+      showToast(currentUser.mode === "bulk" ? "Режим: Массонабор 💪" : "Режим: Сушка 🔥");
+    };
+
+    // DIARY
+    window.changeDiaryDate = (delta) => {
+      const d = new Date(currentDiaryDate + "T12:00:00");
+      d.setDate(d.getDate() + delta);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      currentDiaryDate = `${y}-${m}-${day}`;
+      renderDiary();
+    };
+
+    function renderDiary() {
+      if (!currentUser) return;
+      const today = getTodayStr();
+      const yest = getTodayStr(-1);
+      const label = currentDiaryDate === today ? "Сегодня" : (currentDiaryDate === yest ? "Вчера" : currentDiaryDate);
+      document.getElementById("diaryDateLabel").textContent = label;
+      document.getElementById("diaryDateSub").textContent = currentDiaryDate;
+
+      const targets = calcTargets(currentUser);
+      const entries = (currentUser.diary && currentUser.diary[currentDiaryDate]) || [];
+
+      let sumCal = 0, sumP = 0, sumF = 0, sumC = 0;
+      entries.forEach(item => {
+        sumCal += Number(item.cal ?? item.kcal ?? item.calories ?? 0) || 0;
+        sumP += Number(item.p ?? item.protein ?? 0) || 0;
+        sumF += Number(item.f ?? item.fat ?? 0) || 0;
+        sumC += Number(item.c ?? item.carbs ?? 0) || 0;
+      });
+
+      document.getElementById("calConsumed").textContent = Math.round(sumCal);
+      document.getElementById("calTarget").textContent = targets.cal;
+      const rem = targets.cal - Math.round(sumCal);
+      document.getElementById("calRemaining").textContent = rem >= 0 ? rem : `+${Math.abs(rem)}`;
+      document.getElementById("calProgressBar").style.width = `${Math.min(100, (sumCal / targets.cal) * 100)}%`;
+
+      document.getElementById("pConsumed").textContent = Math.round(sumP);
+      document.getElementById("pTarget").textContent = targets.p;
+      document.getElementById("pBar").style.width = `${Math.min(100, (sumP / targets.p) * 100)}%`;
+
+      document.getElementById("fConsumed").textContent = Math.round(sumF);
+      document.getElementById("fTarget").textContent = targets.f;
+      document.getElementById("fBar").style.width = `${Math.min(100, (sumF / targets.f) * 100)}%`;
+
+      document.getElementById("cConsumed").textContent = Math.round(sumC);
+      document.getElementById("cTarget").textContent = targets.c;
+      document.getElementById("cBar").style.width = `${Math.min(100, (sumC / targets.c) * 100)}%`;
+
+      document.getElementById("diaryCount").textContent = `${entries.length} записей`;
+      const list = document.getElementById("diaryList");
+      if (entries.length === 0) {
+        list.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-slate-400 text-sm">Пока нет записей за этот день.<br>Добавь блюдо из базы или свою запись!</div>`;
+        return;
+      }
+
+      list.innerHTML = entries.map((item, idx) => {
+        const iCal = Math.round(Number(item.cal ?? item.kcal ?? item.calories ?? 0) || 0);
+        const iP = Math.round(Number(item.p ?? item.protein ?? 0) || 0);
+        const iF = Math.round(Number(item.f ?? item.fat ?? 0) || 0);
+        const iC = Math.round(Number(item.c ?? item.carbs ?? 0) || 0);
+        const unit = item.unit || "г";
+        return `
+        <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-white truncate">${escapeHtml(item.name)}</div>
+            <div class="text-xs text-slate-400 mt-0.5">${item.grams || 100} ${unit} · Б ${iP} · Ж ${iF} · У ${iC}</div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="text-sm font-bold accent-text">${iCal} ккал</span>
+            <button onclick="deleteDiaryItem(${idx})" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 hover:text-red-400 text-xs">✕</button>
+          </div>
+        </div>
+      `;
+      }).join("");
+    }
+
+    window.deleteDiaryItem = async (idx) => {
+      if (!currentUser.diary || !currentUser.diary[currentDiaryDate]) return;
+      currentUser.diary[currentDiaryDate].splice(idx, 1);
+      renderDiary();
+      await saveUserToCloud();
+    };
+
+    // FOOD DATABASE
+    window.setFoodFilter = (cat) => {
+      currentFoodFilter = cat;
+      ["all", "cut", "bulk", "universal", "sweets", "drinks", "fastfood"].forEach(c => {
+        const btn = document.getElementById(`ff-${c}`);
+        if (btn) {
+          btn.className = `px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap ${
+            c === cat ? "accent-bg text-white" : "bg-slate-800 text-slate-300"
+          }`;
+        }
+      });
+      renderFoodList();
+    };
+
+    window.renderFoodList = () => {
+      const q = (document.getElementById("foodSearch").value || "").trim().toLowerCase();
+      const filtered = foodsCache.filter(f => {
+        const matchCat = currentFoodFilter === "all"
+          || f.category === currentFoodFilter
+          || ((currentFoodFilter === "cut" || currentFoodFilter === "bulk") && f.category === "universal");
+        const matchQ = !q || (f.name || "").toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const box = document.getElementById("foodList");
+      if (filtered.length === 0) {
+        box.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-slate-400 text-sm">Ничего не найдено</div>`;
+        return;
+      }
+
+      const catBadge = (c) => {
+        if (c === "cut") return `<span class="text-[10px] px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300">Сушка</span>`;
+        if (c === "bulk") return `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Масса</span>`;
+        if (c === "sweets") return `<span class="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300">Сладкое</span>`;
+        if (c === "drinks") return `<span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300">Напиток</span>`;
+        if (c === "fastfood") return `<span class="text-[10px] px-2 py-0.5 rounded-full bg-red-500/20 text-red-300">Фастфуд</span>`;
+        return `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">База</span>`;
+      };
+
+      box.innerHTML = filtered.map(f => {
+        const unit = f.category === "drinks" ? "100мл" : "100г";
+        return `
+        <div onclick="openGramModal('${f.id}')" class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-semibold text-white truncate">${escapeHtml(f.name)}</span>
+              ${catBadge(f.category)}
+            </div>
+            <div class="text-xs text-slate-400 mt-1">На ${unit}: Б ${f.p} · Ж ${f.f} · У ${f.c}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-sm font-bold accent-text">${f.cal} ккал</div>
+            <div class="text-[11px] text-slate-400">+ Добавить</div>
+          </div>
+        </div>
+      `;
+      }).join("");
+    };
+
+    window.openGramModal = (foodId) => {
+      selectedFoodForModal = foodsCache.find(f => f.id === foodId);
+      if (!selectedFoodForModal) return;
+      const isDrink = selectedFoodForModal.category === "drinks";
+      const isSweet = selectedFoodForModal.category === "sweets";
+      const unit = isDrink ? "мл" : "г";
+      document.getElementById("gmTitle").textContent = selectedFoodForModal.name;
+      document.getElementById("gmSub").textContent = `На 100 ${unit}: ${selectedFoodForModal.cal} ккал · Б ${selectedFoodForModal.p} · Ж ${selectedFoodForModal.f} · У ${selectedFoodForModal.c}`;
+      document.getElementById("gmLabel").textContent = isDrink ? "Объём порции (мл)" : "Вес порции (граммы)";
+      const isFastfood = selectedFoodForModal.category === "fastfood";
+      document.getElementById("gmGrams").value = isDrink ? 250 : (isSweet ? 60 : (isFastfood ? 200 : 150));
+      updateGramPreview();
+      const m = document.getElementById("gramModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    };
+
+    window.setGrams = (g) => {
+      document.getElementById("gmGrams").value = g;
+      updateGramPreview();
+    };
+
+    window.updateGramPreview = () => {
+      if (!selectedFoodForModal) return;
+      const g = parseFloat(document.getElementById("gmGrams").value) || 0;
+      const k = g / 100;
+      document.getElementById("gmPreview").innerHTML = `
+        Итого: <strong class="text-white">${Math.round(selectedFoodForModal.cal * k)} ккал</strong> ·
+        Б ${(selectedFoodForModal.p * k).toFixed(1)} г ·
+        Ж ${(selectedFoodForModal.f * k).toFixed(1)} г ·
+        У ${(selectedFoodForModal.c * k).toFixed(1)} г
+      `;
+    };
+
+    window.confirmAddFood = async () => {
+      if (!selectedFoodForModal || !currentUser) return;
+      const g = parseFloat(document.getElementById("gmGrams").value) || 0;
+      if (g <= 0) return;
+      const k = g / 100;
+      if (!currentUser.diary) currentUser.diary = {};
+      if (!currentUser.diary[currentDiaryDate]) currentUser.diary[currentDiaryDate] = [];
+      currentUser.diary[currentDiaryDate].push({
+        name: selectedFoodForModal.name,
+        grams: g,
+        unit: selectedFoodForModal.category === "drinks" ? "мл" : "г",
+        cal: Math.round(selectedFoodForModal.cal * k),
+        p: Number((selectedFoodForModal.p * k).toFixed(1)),
+        f: Number((selectedFoodForModal.f * k).toFixed(1)),
+        c: Number((selectedFoodForModal.c * k).toFixed(1))
+      });
+      closeModal("gramModal");
+      renderDiary();
+      switchTab("diary");
+      await saveUserToCloud();
+      showToast("Добавлено в дневник");
+    };
+
+    window.openCustomFoodModal = () => {
+      const m = document.getElementById("customFoodModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    };
+
+    window.submitCustomFood = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      if (!currentUser.diary) currentUser.diary = {};
+      if (!currentUser.diary[currentDiaryDate]) currentUser.diary[currentDiaryDate] = [];
+      currentUser.diary[currentDiaryDate].push({
+        name: document.getElementById("cfName").value.trim(),
+        grams: parseFloat(document.getElementById("cfGrams").value) || 100,
+        unit: "г",
+        cal: parseFloat(document.getElementById("cfCal").value) || 0,
+        p: parseFloat(document.getElementById("cfP").value) || 0,
+        f: parseFloat(document.getElementById("cfF").value) || 0,
+        c: parseFloat(document.getElementById("cfC").value) || 0
+      });
+      e.target.reset();
+      closeModal("customFoodModal");
+      renderDiary();
+      await saveUserToCloud();
+      showToast("Запись добавлена");
+    };
+
+    window.closeModal = (id) => {
+      const m = document.getElementById(id);
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    };
+
+    // STRENGTH RECORDS
+    function calc1RM(weight, reps) {
+      const w = Number(weight) || 0;
+      const r = Number(reps) || 1;
+      if (w <= 0) return 0;
+      if (r <= 1) return Math.round(w);
+      return Math.round(w * (1 + r / 30));
+    }
+
+    function getAllExercises() {
+      const custom = (currentUser && Array.isArray(currentUser.customExercises)) ? currentUser.customExercises : [];
+      const fromData = currentUser && currentUser.strength ? Object.keys(currentUser.strength) : [];
+      const set = new Set([...DEFAULT_EXERCISES, ...custom, ...fromData]);
+      return Array.from(set);
+    }
+
+    function renderStrength() {
+      if (!currentUser) return;
+      const box = document.getElementById("strengthList");
+      const exercises = getAllExercises();
+      const strengthData = currentUser.strength || {};
+
+      box.innerHTML = exercises.map(exName => {
+        const records = (strengthData[exName] || []).slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        const isCustom = !DEFAULT_EXERCISES.includes(exName);
+        let best1RM = 0;
+        let bestSet = null;
+        records.forEach(r => {
+          const orm = r.oneRm || calc1RM(r.weight, r.reps);
+          if (orm > best1RM || (orm === best1RM && (!bestSet || r.weight > bestSet.weight))) {
+            best1RM = orm;
+            bestSet = r;
+          }
+        });
+
+        const safeEx = escapeHtml(exName).replace(/'/g, "\'");
+        const historyHtml = records.length === 0
+          ? `<div class="text-xs text-slate-500 pt-2">Пока нет записей</div>`
+          : `<div class="mt-3 space-y-1.5 max-h-36 overflow-y-auto no-scrollbar">
+              ${records.slice(0, 6).map((r, idx) => {
+                const orm = r.oneRm || calc1RM(r.weight, r.reps);
+                return `
+                  <div class="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-xl bg-slate-900/55">
+                    <span class="text-slate-400">${escapeHtml(r.date || "")}</span>
+                    <div class="flex items-center gap-2.5">
+                      <span class="font-semibold text-white">${r.weight} кг × ${r.reps}</span>
+                      ${orm > 0 ? `<span class="text-[11px] text-slate-400">1ПМ: ${orm}</span>` : ""}
+                      <button onclick="deleteStrengthRecord('${safeEx}', ${idx})" class="text-slate-500 hover:text-red-400 px-1">✕</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>`;
+
+        return `
+          <div class="glass-card rounded-3xl p-4">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-white truncate">${escapeHtml(exName)}</h3>
+                  ${isCustom ? `<button onclick="deleteCustomExercise('${safeEx}')" class="text-[10px] text-red-400/80 hover:text-red-300">удалить</button>` : ""}
+                </div>
+                ${bestSet
+                  ? `<div class="flex items-center gap-2 mt-1">
+                      <span class="text-xs font-bold accent-text">${best1RM > 0 ? `1ПМ: ~${best1RM} кг` : `Макс: ${bestSet.reps} повт.`}</span>
+                      <span class="text-xs text-slate-400">· Лучший: ${bestSet.weight} кг × ${bestSet.reps}</span>
+                    </div>`
+                  : `<p class="text-xs text-slate-400 mt-0.5">Нажми «+ Запись», чтобы внести результат</p>`
+                }
+              </div>
+              <button onclick="openStrengthModal('${safeEx}')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-semibold text-white shrink-0 active:scale-95 transition">
+                + Запись
+              </button>
+            </div>
+            ${historyHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.openStrengthModal = (exName) => {
+      document.getElementById("smExercise").value = exName;
+      document.getElementById("smTitle").textContent = exName;
+      const existing = (currentUser.strength && currentUser.strength[exName]) || [];
+      const last = existing[0];
+      document.getElementById("smWeight").value = last ? last.weight : "";
+      document.getElementById("smReps").value = last ? last.reps : 5;
+      document.getElementById("smDate").value = getTodayStr();
+      update1RMPreview();
+      const m = document.getElementById("strengthModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    };
+
+    window.update1RMPreview = () => {
+      const w = parseFloat(document.getElementById("smWeight").value) || 0;
+      const r = parseInt(document.getElementById("smReps").value, 10) || 1;
+      const orm = calc1RM(w, r);
+      const box = document.getElementById("smPreview");
+      if (w > 0) {
+        box.innerHTML = `Расчётный максимум на 1 раз (1ПМ): <strong class="text-white">${orm} кг</strong>`;
+      } else {
+        box.innerHTML = `Укажи вес (можно 0 кг для упражнений со своим весом)`;
+      }
+    };
+
+    window.submitStrengthRecord = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const exName = document.getElementById("smExercise").value;
+      const weight = parseFloat(document.getElementById("smWeight").value) || 0;
+      const reps = parseInt(document.getElementById("smReps").value, 10) || 1;
+      const date = document.getElementById("smDate").value || getTodayStr();
+      const oneRm = calc1RM(weight, reps);
+
+      if (!currentUser.strength) currentUser.strength = {};
+      if (!currentUser.strength[exName]) currentUser.strength[exName] = [];
+      currentUser.strength[exName].unshift({ date, weight, reps, oneRm });
+
+      closeModal("strengthModal");
+      renderStrength();
+      await saveUserToCloud();
+      showToast("Результат сохранён 💪");
+    };
+
+    window.deleteStrengthRecord = async (exName, sortedIdx) => {
+      if (!currentUser.strength || !currentUser.strength[exName]) return;
+      const sorted = currentUser.strength[exName].slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      const target = sorted[sortedIdx];
+      const realIdx = currentUser.strength[exName].indexOf(target);
+      if (realIdx >= 0) {
+        currentUser.strength[exName].splice(realIdx, 1);
+      }
+      renderStrength();
+      await saveUserToCloud();
+    };
+
+    window.openCustomExerciseModal = () => {
+      document.getElementById("ceName").value = "";
+      const m = document.getElementById("customExerciseModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    };
+
+    window.submitCustomExercise = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const name = document.getElementById("ceName").value.trim();
+      if (!name) return;
+      if (!Array.isArray(currentUser.customExercises)) currentUser.customExercises = [];
+      if (!currentUser.customExercises.includes(name) && !DEFAULT_EXERCISES.includes(name)) {
+        currentUser.customExercises.push(name);
+      }
+      closeModal("customExerciseModal");
+      renderStrength();
+      await saveUserToCloud();
+      showToast(`Упражнение «${name}» добавлено`);
+    };
+
+    window.deleteCustomExercise = async (exName) => {
+      if (!confirm(`Удалить упражнение «${exName}» и его записи?`)) return;
+      if (Array.isArray(currentUser.customExercises)) {
+        currentUser.customExercises = currentUser.customExercises.filter(x => x !== exName);
+      }
+      if (currentUser.strength && currentUser.strength[exName]) {
+        delete currentUser.strength[exName];
+      }
+      renderStrength();
+      await saveUserToCloud();
+      showToast("Упражнение удалено");
+    };
+
+    // PROFILE & WEIGHT CHART
+    function renderProfile() {
+      if (!currentUser) return;
+      document.getElementById("profCurrentWeight").textContent = currentUser.weight;
+      document.getElementById("profTargetWeight").textContent = currentUser.targetWeight;
+      document.getElementById("profName").value = currentUser.name || "";
+      document.getElementById("profGender").value = currentUser.gender || "male";
+      document.getElementById("profAge").value = currentUser.age || 25;
+      document.getElementById("profHeight").value = currentUser.height || 175;
+      document.getElementById("profTarget").value = currentUser.targetWeight || 75;
+      document.getElementById("profMode").value = currentUser.mode || "cut";
+      document.getElementById("profActivity").value = String(currentUser.activity || 1.375);
+
+      const hist = (currentUser.weightHistory || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+      renderWeightChart(hist);
+
+      const histBox = document.getElementById("weightHistoryList");
+      histBox.innerHTML = hist.slice().reverse().map(item => `
+        <div class="flex justify-between text-xs py-1.5 px-2.5 rounded-xl bg-slate-900/50">
+          <span class="text-slate-400">${item.date}</span>
+          <span class="font-bold text-white">${item.weight} кг</span>
+        </div>
+      `).join("");
+    }
+
+    function renderWeightChart(hist) {
+      const box = document.getElementById("weightChartBox");
+      const badge = document.getElementById("weightDiffBadge");
+      if (!hist || hist.length === 0) {
+        box.innerHTML = `<span class="text-xs text-slate-500">Нет данных о весе</span>`;
+        badge.textContent = "";
+        return;
+      }
+      if (hist.length >= 2) {
+        const diff = (hist[hist.length - 1].weight - hist[0].weight).toFixed(1);
+        badge.textContent = `${diff > 0 ? "+" : ""}${diff} кг за всё время`;
+      } else {
+        badge.textContent = "1 запись";
+      }
+
+      const w = 320, h = 130, pad = 22;
+      const weights = hist.map(i => Number(i.weight));
+      const minW = Math.min(...weights) - 1;
+      const maxW = Math.max(...weights) + 1;
+      const range = maxW - minW || 1;
+
+      const pts = hist.map((item, idx) => {
+        const x = hist.length === 1 ? w / 2 : pad + (idx / (hist.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((item.weight - minW) / range) * (h - pad * 2);
+        return { x, y, val: item.weight };
+      });
+
+      const poly = pts.map(p => `${p.x},${p.y}`).join(" ");
+      const accent = currentUser.mode === "bulk" ? "#10b981" : "#f97316";
+
+      box.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
+          ${pts.length > 1 ? `<polyline fill="none" stroke="${accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}"/>` : ""}
+          ${pts.map(p => `
+            <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${accent}" stroke="#0b1120" stroke-width="2"/>
+            <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="600">${p.val}</text>
+          `).join("")}
+        </svg>
+      `;
+    }
+
+    window.logNewWeight = async () => {
+      const val = parseFloat(document.getElementById("newWeightInput").value);
+      if (!val || val < 25 || val > 300) {
+        showToast("Введите корректный вес", true);
+        return;
+      }
+      const today = getTodayStr();
+      currentUser.weight = val;
+      if (!currentUser.weightHistory) currentUser.weightHistory = [];
+      const existingIdx = currentUser.weightHistory.findIndex(x => x.date === today);
+      if (existingIdx >= 0) {
+        currentUser.weightHistory[existingIdx].weight = val;
+      } else {
+        currentUser.weightHistory.push({ date: today, weight: val });
+      }
+      document.getElementById("newWeightInput").value = "";
+      renderProfile();
+      renderDiary();
+      await saveUserToCloud();
+      showToast(`Вес ${val} кг сохранён`);
+    };
+
+    window.saveProfileSettings = async (e) => {
+      e.preventDefault();
+      currentUser.name = document.getElementById("profName").value.trim() || currentUser.username;
+      currentUser.gender = document.getElementById("profGender").value;
+      currentUser.age = parseInt(document.getElementById("profAge").value, 10);
+      currentUser.height = parseInt(document.getElementById("profHeight").value, 10);
+      currentUser.targetWeight = parseFloat(document.getElementById("profTarget").value);
+      currentUser.mode = document.getElementById("profMode").value;
+      currentUser.activity = parseFloat(document.getElementById("profActivity").value);
+
+      document.getElementById("headerGreeting").textContent = `Привет, ${currentUser.name}!`;
+      applyTheme(currentUser.mode);
+      renderDiary();
+      renderProfile();
+      await saveUserToCloud();
+      showToast("Параметры обновлены!");
+    };
+
+    // ADMIN PANEL
+    window.switchAdminSub = (sub) => {
+      ["foods", "users", "security"].forEach(s => {
+        document.getElementById(`admSub-${s}`).classList.toggle("hidden", s !== sub);
+        document.getElementById(`admBtn-${s}`).className = `py-2 rounded-xl text-xs font-bold ${
+          s === sub ? "accent-bg text-white" : "text-slate-400"
+        }`;
+      });
+      if (sub === "users") loadAdminUsers();
+    };
+
+    function renderAdminFoods() {
+      const box = document.getElementById("adminFoodsList");
+      box.innerHTML = foodsCache.map(f => `
+        <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-white truncate">${escapeHtml(f.name)}</div>
+            <div class="text-[11px] text-slate-400">${f.cal} ккал · Б ${f.p} Ж ${f.f} У ${f.c}</div>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="adminEditFood('${f.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-xs text-sky-300">Изм.</button>
+            <button onclick="adminDeleteFood('${f.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-500/20 text-xs text-red-300">Удал.</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.adminEditFood = (id) => {
+      const f = foodsCache.find(x => x.id === id);
+      if (!f) return;
+      document.getElementById("admFoodId").value = f.id;
+      document.getElementById("admFoodName").value = f.name;
+      document.getElementById("admFoodCat").value = f.category || "universal";
+      document.getElementById("admFoodCal").value = f.cal;
+      document.getElementById("admFoodP").value = f.p;
+      document.getElementById("admFoodF").value = f.f;
+      document.getElementById("admFoodC").value = f.c;
+      document.getElementById("admFoodFormTitle").textContent = "Редактировать блюдо";
+      document.getElementById("admFoodCancelBtn").classList.remove("hidden");
+    };
+
+    window.resetAdminFoodForm = () => {
+      document.getElementById("admFoodId").value = "";
+      document.getElementById("admFoodName").value = "";
+      document.getElementById("admFoodCal").value = "";
+      document.getElementById("admFoodP").value = "";
+      document.getElementById("admFoodF").value = "";
+      document.getElementById("admFoodC").value = "";
+      document.getElementById("admFoodFormTitle").textContent = "Добавить блюдо в общую базу";
+      document.getElementById("admFoodCancelBtn").classList.add("hidden");
+    };
+
+    window.adminSaveFood = async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const id = document.getElementById("admFoodId").value;
+      const payload = {
+        name: document.getElementById("admFoodName").value.trim(),
+        category: document.getElementById("admFoodCat").value,
+        cal: parseFloat(document.getElementById("admFoodCal").value) || 0,
+        p: parseFloat(document.getElementById("admFoodP").value) || 0,
+        f: parseFloat(document.getElementById("admFoodF").value) || 0,
+        c: parseFloat(document.getElementById("admFoodC").value) || 0
+      };
+      if (id) {
+        await updateDoc(doc(db, "foods", id), payload);
+        showToast("Блюдо обновлено");
+      } else {
+        await addDoc(collection(db, "foods"), payload);
+        showToast("Блюдо добавлено для всех");
+      }
+      resetAdminFoodForm();
+    };
+
+    window.adminDeleteFood = async (id) => {
+      if (!isAdmin || !confirm("Удалить блюдо из общей базы?")) return;
+      await deleteDoc(doc(db, "foods", id));
+      showToast("Блюдо удалено");
+    };
+
+    window.loadAdminUsers = async () => {
+      if (!isAdmin) return;
+      const snap = await getDocs(collection(db, "users"));
+      const users = snap.docs
+        .map(d => ({ docId: d.id, ...d.data() }))
+        .filter(u => u.username !== "admin");
+      const box = document.getElementById("adminUsersList");
+      if (users.length === 0) {
+        box.innerHTML = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">Пока никто из друзей не зарегистрировался</div>`;
+        return;
+      }
+      box.innerHTML = users.map(u => `
+        <div class="glass-card rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-sm font-bold text-white">${escapeHtml(u.name || u.username)}</span>
+              <span class="text-xs text-slate-400 ml-1.5">@${escapeHtml(u.username)}</span>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${u.mode === "bulk" ? "bg-emerald-500/20 text-emerald-300" : "bg-orange-500/20 text-orange-300"}">
+              ${u.mode === "bulk" ? "Массонабор" : "Сушка"}
+            </span>
+          </div>
+          <div class="text-xs text-slate-400">Вес: ${u.weight} кг (цель ${u.targetWeight} кг) · Рост: ${u.height} см</div>
+          <div class="flex justify-end pt-1">
+            <button onclick="adminDeleteUser('${u.docId}', '${escapeHtml(u.username)}')" class="px-3 py-1.5 rounded-xl bg-red-500/20 text-xs text-red-300">Удалить данные</button>
+          </div>
+        </div>
+      `).join("");
+    };
+
+    window.adminDeleteUser = async (docId, username) => {
+      if (!confirm(`Удалить данные пользователя @${username} из базы?`)) return;
+      await deleteDoc(doc(db, "users", docId));
+      showToast("Данные удалены");
+      loadAdminUsers();
+    };
+
+    window.adminChangePassword = async (e) => {
+      e.preventDefault();
+      if (!isAdmin || !auth.currentUser) return;
+      const p1 = document.getElementById("admNewPass").value;
+      const p2 = document.getElementById("admNewPass2").value;
+      if (p1 !== p2) {
+        showToast("Пароли не совпадают", true);
+        return;
+      }
+      try {
+        await updatePassword(auth.currentUser, p1);
+        e.target.reset();
+        showToast("Пароль администратора обновлён!");
+      } catch (err) {
+        console.error(err);
+        if (err.code === "auth/requires-recent-login") {
+          showToast("Выйдите и войдите заново, чтобы сменить пароль", true);
+        } else {
+          showToast("Ошибка смены пароля: " + err.code, true);
+        }
+      }
+    };
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+  </script>
+</body>
+</html>
